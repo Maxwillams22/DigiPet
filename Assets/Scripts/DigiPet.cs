@@ -1,0 +1,338 @@
+﻿using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Video;
+
+public class DigiPet : MonoBehaviour
+{
+    public Transform slotDeModelo;
+    public Digievolucoes digimonAtual; // Aqui você arrasta o ScriptableObject no Inspector
+    public GameObject modeloAtual;
+    private const string CHAVE_FASE = "faseAtual";
+    private int faseAtual;
+    public VideoControlador videoControlador;
+    public VideosDigievolucoes videoDigievolucoes;
+    public GameObject prefabAlimento; // Arraste no Inspector
+    private GameObject alimentoInstanciado;
+    public GameObject ilha;
+    public GameObject principio;
+    public GameObject sequenciaNascimentoPrefab; // Prefab com o script SequenciaNascimento já configurado
+    public Transform localNascimento;
+
+    public CanvasGroup painelPreto;
+    public GameObject botoes;
+
+    public GameObject TransicaoDigievolucaoBebePrefab;
+    private bool estaComendo = false;
+
+    [SerializeField] private ChatBubble chatBubbleUI;
+    void Start()
+    {
+        int faseSalva = PlayerPrefs.GetInt(CHAVE_FASE, 0);
+        videoControlador.EsconderVideor();
+        ilha.SetActive(false);
+        principio.SetActive(false);
+
+        ExibirBotoes(faseSalva);
+        InicializarFase(faseSalva);
+
+    }
+
+    // Update is called once per frame
+    void Update()
+    {
+        
+    }
+
+    public void comer()
+    {
+
+        Debug.Log("estaComendo: " + estaComendo);
+
+        if (!estaComendo)
+        {
+            estaComendo = true;
+            StartCoroutine(SimularMordidas());
+
+
+            // Recupera o valor atual de comida, ou 0 se não existir
+            int comida = PlayerPrefs.GetInt("comida", 0);
+
+            // Soma 10
+            comida += 10;
+
+            // Salva o novo valor
+            PlayerPrefs.SetInt("comida", comida);
+            PlayerPrefs.Save(); // força a gravação
+
+            Debug.Log("Ja comeu: " + comida);
+
+            // Se chegou a 100 ou mais, executa a ação
+            if (comida >= 100)
+            {
+                // Aqui você coloca a ação que deseja (ex: evoluir o bichinho)
+                Debug.Log("O bichinho está pronto para evoluir!");
+                //anim.SetTrigger("walk");
+                PlayerPrefs.SetInt("comida", 0);
+
+                chatBubbleUI.MostrarBanheiro();
+            }
+        }
+          
+    }
+
+    Transform EncontrarPontoAlimento(Transform origem)
+    {
+        foreach (Transform t in origem.GetComponentsInChildren<Transform>(true))
+        {
+            if (t.name == "PontoAlimento") return t;
+        }
+        return null;
+    }
+
+    private IEnumerator SimularMordidas()
+    {
+        
+
+        Animator anim = modeloAtual.GetComponent<Animator>();
+        anim.SetTrigger("eat");
+
+        Transform pontoAlimento = EncontrarPontoAlimento(modeloAtual.transform);
+
+        if (pontoAlimento != null && prefabAlimento != null)
+        {
+            // Destroi todos os alimentos antigos
+            foreach (Transform child in pontoAlimento)
+            {
+                if (child.name == "AlimentoInstanciado")
+                    Destroy(child.gameObject);
+            }
+
+            alimentoInstanciado = Instantiate(prefabAlimento, pontoAlimento.position, pontoAlimento.rotation, pontoAlimento);
+            alimentoInstanciado.name = "AlimentoInstanciado";
+            alimentoInstanciado.transform.localScale = Vector3.one * 0.03f;
+        }
+
+        yield return new WaitForSeconds(0.5f); // Espera a mão chegar perto da boca
+
+        if (alimentoInstanciado != null)
+            Destroy(alimentoInstanciado);
+
+        yield return new WaitForSeconds(2f);
+
+        estaComendo = false;
+    }
+
+
+    public void andar()
+    {
+      //  Animator animAdulto = agumon.GetComponent<Animator>();
+       // animAdulto.SetTrigger("walk");
+    }
+
+    public void ExibirBotoes(int fase)
+    {
+        if (fase > 0)
+        {
+            botoes.SetActive(true);
+        }
+        else
+        {
+            botoes.SetActive(false);
+        }
+    }
+    public void InicializarFase(int fase)
+    {
+        if(fase > 0)
+        {           
+            ilha.SetActive(true);
+            principio.SetActive(false);
+        } else
+        {
+            botoes.SetActive(false);
+            ilha.SetActive(false);
+            principio.SetActive(true);
+        }
+
+
+        if (modeloAtual != null)
+            Destroy(modeloAtual);
+
+        if (fase >= 0 && fase < digimonAtual.fases.Length)
+        {
+            modeloAtual = Instantiate(digimonAtual.fases[fase], slotDeModelo.position, slotDeModelo.rotation, slotDeModelo);
+            faseAtual = fase;
+
+            Transform pontoChat = modeloAtual.transform.Find("PontoChatBubble");
+            if (pontoChat != null && chatBubbleUI != null)
+            {
+                chatBubbleUI.DefinirAlvo(pontoChat);
+            }
+
+            Transform foco = new GameObject("FocoCamera").transform;
+            foco.SetParent(modeloAtual.transform);
+            foco.localPosition = Vector3.zero; // ajuste aqui se quiser subir a posição, tipo new Vector3(0, 1.5f, 0)
+            foco.localRotation = Quaternion.identity;
+
+            // ✅ Verifica se o modelo tem um FocoCamera
+            Transform focoExistente = modeloAtual.transform.Find("FocoCamera");
+            Debug.LogWarning("focoExistente. " + focoExistente);
+            if (focoExistente == null)
+            {
+                // Cria automaticamente um FocoCamera centralizado no modelo
+                GameObject focoCamera = new GameObject("FocoCamera");
+                focoCamera.transform.SetParent(modeloAtual.transform);
+
+                Bounds bounds = ObterBoundsDoModelo(modeloAtual);
+
+                // Corrigir posição do foco baseado no centro do modelo
+                Vector3 centroGlobal = bounds.center;
+                Vector3 centroLocal = modeloAtual.transform.InverseTransformPoint(centroGlobal);
+
+                focoCamera.transform.localPosition = centroLocal;
+            }
+        }
+        else
+        {
+            Debug.LogWarning("Fase inválida.");
+        }
+    }
+
+
+    public void Digievoluir()
+    {
+        chatBubbleUI.Parar();
+
+        int proximaFase = faseAtual + 1;
+        if (proximaFase < digimonAtual.fases.Length)
+        {
+
+            if (proximaFase == 1)
+            {
+                IniciarNascimento();
+
+            } else if(proximaFase == 2){
+
+                IniciarDigievolucaoBebe();
+
+            } else {
+
+                VideoClip video = videoDigievolucoes.GetVideoParaFase(faseAtual);
+                if (video != null)
+                {
+                    videoControlador.TocarVideo(video); // usa a nova sobrecarga
+                }
+
+                StartCoroutine(DigievoluirDepoisDeDelay(proximaFase));
+            }
+
+            
+        }
+        else
+        {
+            Debug.Log("Bicho já está na última fase.");
+        }
+    }
+    private IEnumerator DigievoluirDepoisDeDelay(int novaFase)
+    {
+        yield return new WaitForSeconds(2f); // espera 2 segundos
+
+        InicializarFase(novaFase);
+        SalvarFaseAtual();
+    }
+
+    public void Regredir()
+    {
+        int faseAnterior = faseAtual - 1;
+        if (faseAnterior < digimonAtual.fases.Length && faseAnterior >= 0)
+        {
+            InicializarFase(faseAnterior);
+            SalvarFaseAtual();
+        }
+        else
+        {
+            Debug.Log("Bicho já está na última fase.");
+        }
+    }
+
+    public void SalvarFaseAtual()
+    {
+        PlayerPrefs.SetInt(CHAVE_FASE, faseAtual);
+        PlayerPrefs.Save();
+    }
+
+    private Bounds ObterBoundsDoModelo(GameObject modelo)
+    {
+        Renderer[] renderers = modelo.GetComponentsInChildren<Renderer>();
+        Bounds bounds = new Bounds(modelo.transform.position, Vector3.zero);
+
+        foreach (Renderer rend in renderers)
+        {
+            bounds.Encapsulate(rend.bounds);
+        }
+
+        return bounds;
+    }
+
+    public void IniciarNascimento()
+    {
+        // Esconde o modelo atual, se houver (ex: o ovo inicial da fase 0)
+        if (modeloAtual != null)
+            modeloAtual.SetActive(false);
+
+        // Instancia o prefab da sequência de nascimento
+        GameObject sequencia = Instantiate(sequenciaNascimentoPrefab, localNascimento.position, localNascimento.rotation);
+
+        // Passa o modelo da próxima fase (o bichinho) para o script SequenciaNascimento
+        SequenciaNascimento seqScript = sequencia.GetComponent<SequenciaNascimento>();
+        seqScript.ConfigurarBichinho(digimonAtual.fases[1]); // fase 1, que é o bichinho que nasce
+        seqScript.PainelPretoCanvas = painelPreto;
+        seqScript.botoes = botoes;
+
+        // Salva a nova fase para garantir persistência
+        faseAtual = 1;
+        StartCoroutine(DigievoluirDepoisDeDelay(faseAtual));
+    }
+
+    public void FinalizarNascimento()
+    {
+        InicializarFase(faseAtual);
+        SalvarFaseAtual();
+    }
+
+    public void IniciarDigievolucaoBebe()
+    {
+        // Esconde o modelo atual, se houver (ex: o ovo inicial da fase 0)
+        if (modeloAtual != null)
+            modeloAtual.SetActive(false);
+        // Instancia o prefab da sequência de nascimento
+        GameObject transicao = Instantiate(TransicaoDigievolucaoBebePrefab, localNascimento.position, localNascimento.rotation);
+        TransicaoDigievolucaoBebe transScript = transicao.GetComponent<TransicaoDigievolucaoBebe>();
+        if (transScript != null)
+        {
+            transScript.PainelPretoCanvas = painelPreto;
+            transScript.botoes = botoes;
+            transScript.digiPet = this;
+            transScript.IniciarTransicao(faseAtual, 2);
+        }
+
+        faseAtual = 2;
+        //StartCoroutine(DigievoluirDepoisDeDelay(faseAtual));
+    }
+
+    public void AtivarDigimon()
+    {
+        modeloAtual.SetActive(true);
+    }
+
+    public void DesativarDigimon()
+    {
+        modeloAtual.SetActive(false);
+    }
+
+    public void ExecutarAnimacao(string animacao)
+    {
+        Animator anim = modeloAtual.GetComponent<Animator>();
+        anim.SetTrigger(animacao);
+    }
+}

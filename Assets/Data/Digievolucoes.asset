@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04e496044b5dd144faac962e118f339c, type: 3}
+  m_Name: Digievolucoes
+  m_EditorClassIdentifier: 
+  digimon: Agumon
+  fases:
+  - {fileID: 2153067175475860632, guid: 26c74fa43f036344a8bcd36f27632861, type: 3}
+  - {fileID: 5117498238668041336, guid: 70b4e181d3e31a74cbf001b37f799df4, type: 3}
+  - {fileID: 7885488432930903396, guid: e290f7cae60e7e246911b2c8d633ddd4, type: 3}
+  - {fileID: 3436514023189649222, guid: 1f00970fbb896904285906e9e7207aed, type: 3}
+  - {fileID: 732963946263778395, guid: ccf9453177c1879498a3c47c231fe3fb, type: 3}
+  - {fileID: 4708215024785858800, guid: 4cefece69df557746b9603026ebceff0, type: 3}
+  - {fileID: 282617886922517894, guid: 3ce32ebcc5011054eadd9dcb06442eac, type: 3}

@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: cf6e642d04499c941b338e68fc6dd822
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - videoPlayer: {instanceID: 0}
+  - telaVideo: {instanceID: 0}
+  - telaVideo2: {instanceID: 0}
+  - renderTexture: {fileID: 8400000, guid: 2d47542a63fb0fb4ca318faa6b5f810f, type: 2}
+  - rawImageVideoGO: {instanceID: 0}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -1,0 +1,167 @@
+using UnityEngine;
+
+public class CameraSeguidoraAdaptativa : MonoBehaviour
+{
+    public Transform alvo; // Alvo que a câmera seguirá
+    public Vector3 offset = new Vector3(0, 2, -6); // Offset base da câmera
+    public float suavidadeMovimento = 5f;
+    public float margemEscala = 1.5f;
+
+    [Header("Limites de Distância")]
+    public float distanciaMinima = 5f;
+
+    private Camera cam;
+    private Transform focoPersonalizado = null;
+
+    private bool emZoomTemporario = false;
+    private bool zoomPermanenteAtivo = false;
+    private float tempoZoom = 0f;
+    private float duracaoZoom = 2f;
+    private float intensidadeZoom = 3f;
+
+
+    private float intensidadeShake = 0f;
+    private float duracaoShake = 0f;
+    private float tempoShake = 0f;
+    private Vector3 posicaoOriginal;
+
+    void Start()
+    {
+        cam = Camera.main;
+
+        if (alvo != null)
+        {
+            focoPersonalizado = EncontrarFocoPersonalizado(alvo);
+        }
+
+        posicaoOriginal = transform.localPosition;
+    }
+
+    void LateUpdate()
+    {
+        if (alvo == null) return;
+
+        Bounds bounds = ObterBoundingBoxDoModelo();
+        float tamanhoModelo = Mathf.Max(bounds.size.x, bounds.size.y, bounds.size.z);
+        float distanciaAjustada = Mathf.Max(tamanhoModelo * margemEscala, distanciaMinima);
+        //Vector3 offsetAjustado = offset.normalized * distanciaAjustada;
+
+        float zoomExtra = 0f;
+        if (zoomPermanenteAtivo || emZoomTemporario)
+        {
+            zoomExtra = intensidadeZoom;
+        }
+        Vector3 offsetAjustado = offset.normalized * (distanciaAjustada + zoomExtra);
+
+        // Calcula posição da câmera com base no alvo
+        Vector3 destino = alvo.position + offsetAjustado;
+        transform.position = Vector3.Lerp(transform.position, destino, Time.deltaTime * suavidadeMovimento);
+
+        Transform foco = EncontrarFocoCamera(alvo);
+        if (foco != null)
+        {
+            transform.LookAt(foco.position);
+        }
+        else
+        {
+            transform.LookAt(bounds.center);
+        }
+
+        if (emZoomTemporario)
+        {
+            tempoZoom += Time.deltaTime;
+            if (tempoZoom >= duracaoZoom)
+            {
+                emZoomTemporario = false;
+            }
+        }
+
+        if (duracaoShake > 0)
+        {
+            tempoShake += Time.deltaTime;
+            if (tempoShake < duracaoShake)
+            {
+                Vector3 shake = Random.insideUnitSphere * intensidadeShake;
+                transform.localPosition += shake;
+            }
+            else
+            {
+                transform.localPosition = posicaoOriginal;
+                duracaoShake = 0f;
+                tempoShake = 0f;
+            }
+        }
+
+    }
+
+    Transform EncontrarFocoCamera(Transform origem)
+    {
+        foreach (Transform t in origem.GetComponentsInChildren<Transform>(true))
+        {
+            if (t.name == "FocoCamera") return t;
+        }
+        return null;
+    }
+
+    Bounds ObterBoundingBoxDoModelo()
+    {
+        if (alvo == null) return new Bounds(alvo.position, Vector3.one);
+
+        Renderer[] renderers = alvo.GetComponentsInChildren<Renderer>();
+        Bounds bounds = new Bounds(alvo.position, Vector3.zero);
+
+        foreach (Renderer rend in renderers)
+        {
+            bounds.Encapsulate(rend.bounds);
+        }
+
+        return bounds;
+    }
+
+    Transform EncontrarFocoPersonalizado(Transform raiz)
+    {
+        Transform foco = raiz.Find("FocoCamera");
+        return foco;
+    }
+
+    void OnDrawGizmos()
+    {
+        if (alvo != null)
+        {
+            Transform foco = EncontrarFocoCamera(alvo);
+            if (foco != null)
+            {
+                Gizmos.color = Color.red;
+                Gizmos.DrawSphere(foco.position, 0.2f);
+            }
+        }
+    }
+
+    public void AplicarZoomTemporario(float intensidade, float duracao)
+    {
+        intensidadeZoom = intensidade;
+        duracaoZoom = duracao;
+        tempoZoom = 0f;
+        emZoomTemporario = true;
+    }
+
+    // Zoom permanente (liga/desliga)
+    public void AtivarZoomPermanente(float intensidade)
+    {
+        intensidadeZoom = intensidade;
+        zoomPermanenteAtivo = true;
+    }
+
+    public void DesativarZoomPermanente()
+    {
+        zoomPermanenteAtivo = false;
+    }
+
+    public void IniciarShake(float intensidade, float duracao)
+    {
+        intensidadeShake = intensidade;
+        duracaoShake = duracao;
+        tempoShake = 0f;
+    }
+
+}

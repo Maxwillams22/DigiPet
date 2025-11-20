@@ -1,0 +1,8 @@
+C:/Users/maxwi/OneDrive/Documents/Projetos Unity/DigiPet/.utmp/RelWithDebInfo/2o1i2y5k/arm64-v8a/CMakeFiles/edit_cache.dir
+C:/Users/maxwi/OneDrive/Documents/Projetos Unity/DigiPet/.utmp/RelWithDebInfo/2o1i2y5k/arm64-v8a/CMakeFiles/rebuild_cache.dir
+C:/Users/maxwi/OneDrive/Documents/Projetos Unity/DigiPet/.utmp/RelWithDebInfo/2o1i2y5k/arm64-v8a/GameActivity/CMakeFiles/game.dir
+C:/Users/maxwi/OneDrive/Documents/Projetos Unity/DigiPet/.utmp/RelWithDebInfo/2o1i2y5k/arm64-v8a/GameActivity/CMakeFiles/edit_cache.dir
+C:/Users/maxwi/OneDrive/Documents/Projetos Unity/DigiPet/.utmp/RelWithDebInfo/2o1i2y5k/arm64-v8a/GameActivity/CMakeFiles/rebuild_cache.dir
+C:/Users/maxwi/OneDrive/Documents/Projetos Unity/DigiPet/.utmp/RelWithDebInfo/2o1i2y5k/arm64-v8a/FramePacing/CMakeFiles/swappywrapper.dir
+C:/Users/maxwi/OneDrive/Documents/Projetos Unity/DigiPet/.utmp/RelWithDebInfo/2o1i2y5k/arm64-v8a/FramePacing/CMakeFiles/edit_cache.dir
+C:/Users/maxwi/OneDrive/Documents/Projetos Unity/DigiPet/.utmp/RelWithDebInfo/2o1i2y5k/arm64-v8a/FramePacing/CMakeFiles/rebuild_cache.dir
