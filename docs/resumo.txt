@@ -1,0 +1,328 @@
+Resumo do Projeto - Vpet Digimon
+
+Visao Geral
+
+Este projeto e um jogo de pet virtual em Unity 3D inspirado em Digimon. O foco principal e criar uma experiencia mobile-first com evolucao em multiplos estagios, interacao direta com o pet, transicoes animadas e simulacao progressiva do ciclo de vida do personagem.
+
+O objetivo geral do projeto e construir um virtual pet completo no estilo Digimon, com sistemas de evolucao, necessidades, afeto, comportamento e persistencia, mantendo uma arquitetura modular, escalavel e orientada a dados.
+
+Arquitetura Geral
+
+O controlador central do projeto e o script DigiPet. Ele e o principal orquestrador do jogo e concentra as responsabilidades de:
+
+- controlar a evolucao;
+- manter o estado atual do Digimon;
+- integrar os sistemas principais, como feeding e affection;
+- instanciar, substituir e atualizar os modelos do pet.
+
+A arquitetura foi definida para ser:
+
+- modular;
+- escalavel;
+- data-driven;
+- compativel com instancia dinamica de modelos.
+
+Estrutura do Pet
+
+A estrutura padrao do pet funciona assim:
+
+Root GameObject (DigiPet)
+  -> Model Holder (objeto filho vazio)
+    -> Modelo ativo do Digimon (prefab instanciado dinamicamente)
+
+Regras estruturais importantes:
+
+- os modelos nunca devem ser editados diretamente na cena;
+- os modelos sempre devem ser instanciados por prefab;
+- ao evoluir, o modelo antigo sempre deve ser destruido e substituido;
+- o sistema deve preservar a instancia dinamica em todas as formas do Digimon.
+
+Camada de Dados
+
+O projeto usa ScriptableObjects chamados Digievolucoes para definir os dados de evolucao. Essa e a fonte principal de verdade dos estagios do Digimon.
+
+Cada entrada pode conter:
+
+- ID ou indice do estagio;
+- referencia de prefab;
+- materiais;
+- animacoes opcionais.
+
+Regras de dados:
+
+- nao hardcodar logica de evolucao;
+- nao hardcodar dados especificos de Digimon;
+- toda a configuracao de evolucao deve vir de ScriptableObjects.
+
+Organizacao dos Sistemas
+
+Cada sistema deve ter seu proprio script e permanecer o mais independente possivel. A comunicacao atual entre sistemas deve passar por DigiPet, que atua como orquestrador central.
+
+Diretrizes arquiteturais:
+
+- evitar dependencia direta entre sistemas;
+- manter baixo acoplamento;
+- separar gameplay, UI e logica visual;
+- priorizar componentes reutilizaveis.
+
+No futuro, a arquitetura deve evoluir para um modelo orientado a eventos para reduzir acoplamento. Um fluxo desejado seria algo como:
+
+FeedingSystem -> Evento -> DigiPet -> MoodSystem
+
+Sistemas Ja Implementados
+
+1. Evolucao
+
+O sistema de evolucao ja existe e funciona de forma basica.
+
+Fluxo atual:
+
+- detectar a condicao de evolucao;
+- destruir o modelo atual;
+- instanciar o prefab do proximo estagio;
+- aplicar os materiais correspondentes;
+- disparar animacao de evolucao.
+
+Ponto critico:
+
+- o modelo deve sempre ser substituido; nao deve haver reaproveitamento do modelo anterior.
+
+2. Cena de Nascimento
+
+O nascimento acontece inteiramente na mesma cena, o que e uma restricao importante do projeto.
+
+Sequencia definida:
+
+1. o ovo aparece;
+2. o ovo balanca duas vezes;
+3. o ovo troca para a versao rachada;
+4. toca o som de quebra;
+5. o ovo quebrado e o Digimon sao instanciados;
+6. o Digimon executa uma animacao de salto;
+7. os fragmentos do ovo explodem com fisica.
+
+Assets e ferramentas citados:
+
+- modelo de ovo inteiro;
+- modelo de ovo rachado;
+- ovo fragmentado com Cell Fracture;
+- Rigidbody nos fragmentos;
+- Blender para preparar os fragmentos.
+
+3. Efeito de Digievolucao
+
+Ja existe um efeito de evolucao inspirado em Digimon Adventure.
+
+Elementos principais:
+
+- explosao de fumaca;
+- integracao do audio boom-digievolucao.wav;
+- tudo acontece na mesma cena.
+
+4. Sistema de Alimentacao
+
+O sistema de feeding ja esta implementado e faz parte da interacao principal com o pet.
+
+Fluxo:
+
+1. o jogador clica no botao de alimentar;
+2. a comida aparece perto da mao;
+3. a comida acompanha o movimento da mao;
+4. a comida desaparece gradualmente, simulando mordidas.
+
+Observacoes:
+
+- cada Digimon pode ter sua propria animacao de comer;
+- o roadmap indica melhoria em andamento para suportar melhor multiplos alimentos.
+
+5. Sistema de Afeto
+
+O sistema de affection usa gesto baseado em movimento entre dois pontos.
+
+Regras atuais:
+
+- o gesto nao fica limitado apenas ao eixo horizontal;
+- a interacao deve acontecer dentro da area do ovo;
+- o sistema precisa funcionar com ovo instanciado dinamicamente.
+
+6. Chat Bubble / Necessidades
+
+O sistema de chat bubble serve para indicar necessidades do pet.
+
+Comportamento:
+
+- aparece acima da cabeca, do lado direito;
+- fica visivel por 3 segundos;
+- reaparece a cada 10 segundos enquanto a necessidade nao for resolvida;
+- para de aparecer quando o jogador resolve o problema.
+
+7. Piscar de Olhos
+
+O sistema de eye blink funciona por troca de textura.
+
+Metodo:
+
+- textura de olho normal;
+- textura de olho fechado.
+
+Regras:
+
+- cada evolucao pode usar texturas diferentes;
+- o sistema deve funcionar com modelos e materiais dinamicos.
+
+8. Sistema de Video
+
+O sistema de video e controlado por VideoControlador.
+
+Funcionalidades:
+
+- reproducao de videos;
+- fade in e fade out com CanvasGroup.
+
+Comportamento mobile:
+
+- ocupar largura total;
+- manter proporcao correta;
+- usar fundo preto se necessario.
+
+9. Camera
+
+O projeto usa camera em perspectiva.
+
+Comportamento:
+
+- segue o Digimon dinamicamente;
+- usa movimento suave;
+- o pet se move automaticamente.
+
+Estado Atual do Projeto
+
+Segundo o roadmap, os sistemas concluidos sao:
+
+- controlador DigiPet;
+- sistema de instanciacao dinamica de prefabs;
+- ScriptableObject Digievolucoes;
+- sistema basico de evolucao;
+- cena de nascimento;
+- efeito de digievolucao;
+- feeding;
+- affection;
+- eye blinking;
+- video system;
+- chat bubble;
+- camera dinamica.
+
+Itens em andamento:
+
+- melhorar o sistema de alimentacao, incluindo multiplos alimentos;
+- melhorar a responsividade do sistema de afeto;
+- refatorar sistemas para maior modularidade.
+
+Roadmap Futuro
+
+Prioridade Alta
+
+- sistema de fome;
+- sistema de banheiro;
+- sistema de humor;
+- sistema centralizado de status;
+- evolucao condicional baseada em atributos;
+- save/load.
+
+Prioridade Media
+
+- sistema de comportamento autonomo;
+- acoes idle e aleatorias;
+- sistema de prioridades entre necessidades e comportamento idle;
+- FSM;
+- sistema de eventos para desacoplamento.
+
+Prioridade Baixa
+
+- melhoria de particulas;
+- animacoes melhores;
+- melhorias de UI;
+- otimizacao de performance mobile;
+- melhorias de escalonamento de UI.
+
+Gerenciamento de Estado Planejado
+
+Existe a intencao de implementar uma Finite State Machine (FSM) para controlar o comportamento do pet.
+
+Estados sugeridos:
+
+- Idle;
+- Walking;
+- Eating;
+- Evolving;
+- Interacting.
+
+Regras previstas:
+
+- apenas um estado principal ativo por vez;
+- transicoes controladas por DigiPet.
+
+Persistencia Planejada
+
+A camada de persistencia deve salvar:
+
+- estagio de evolucao;
+- stats como fome e humor;
+- estado atual do pet.
+
+Abordagem inicial recomendada:
+
+- JSON ou PlayerPrefs;
+- com possibilidade de expansao futura.
+
+Restricoes Criticas
+
+As seguintes regras nao devem ser quebradas:
+
+- todas as animacoes acontecem na mesma cena;
+- os modelos sao sempre instanciados dinamicamente;
+- a evolucao deve continuar baseada em ScriptableObjects;
+- nao hardcodar dados de Digimon;
+- os sistemas devem permanecer modulares;
+- DigiPet deve continuar sendo o controlador central.
+
+Principios de Design
+
+Os principios arquiteturais do projeto sao:
+
+1. Modularidade
+Cada sistema deve ser isolado.
+
+2. Escalabilidade
+Novos Digimon e novas evolucoes devem ser faceis de adicionar.
+
+3. Arquitetura orientada a dados
+Os dados devem vir de ScriptableObjects e nao de valores fixos no codigo.
+
+4. Reusabilidade
+Os sistemas devem funcionar em varias formas do Digimon.
+
+Anti-Patterns Proibidos
+
+Estas abordagens devem ser evitadas:
+
+- referencias diretas entre sistemas;
+- hardcode da logica de evolucao;
+- edicao direta de modelos instanciados;
+- mistura de logica de UI com logica de gameplay.
+
+Visao de Longo Prazo
+
+A visao futura do projeto inclui:
+
+- multiplos tipos de Digimon;
+- evolucoes ramificadas;
+- maior profundidade de interacao com o jogador;
+- simulacao completa do ciclo de vida;
+- maior desacoplamento entre sistemas;
+- melhor separacao de responsabilidades;
+- possivel uso futuro de dependency injection.
+
+Resumo Final
+
+O projeto Vpet Digimon ja possui uma base funcional consistente, com evolucao, nascimento, interacoes, UI de necessidades, camera e sistemas visuais principais. A arquitetura atual depende fortemente de DigiPet como orquestrador central e da instancia dinamica dos modelos com dados vindos de ScriptableObjects. O proximo passo natural da maturidade tecnica do projeto e ampliar os sistemas de gameplay, introduzir persistencia, implementar uma FSM e evoluir a comunicacao interna para um modelo orientado a eventos, sem quebrar as restricoes fundamentais da arquitetura atual.

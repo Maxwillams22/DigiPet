@@ -3,52 +3,7 @@ guid: 2771fac44c66b144a98cada001e2f946
 ModelImporter:
   serializedVersion: 22200
   internalIDToNameTable: []
-  externalObjects:
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: MTR_line01
-    second: {fileID: 2100000, guid: e0d61e5ecf7c6634b90abff318355f56, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: MTR_line02
-    second: {fileID: 2100000, guid: e0d61e5ecf7c6634b90abff318355f56, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: chr027_b01
-    second: {fileID: 2100000, guid: e0d61e5ecf7c6634b90abff318355f56, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: chr027_b02
-    second: {fileID: 2100000, guid: e0d61e5ecf7c6634b90abff318355f56, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: chr027_b03
-    second: {fileID: 2100000, guid: e0d61e5ecf7c6634b90abff318355f56, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: chr027_eye_L
-    second: {fileID: 2100000, guid: e0d61e5ecf7c6634b90abff318355f56, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: chr027_eye_R
-    second: {fileID: 2100000, guid: e0d61e5ecf7c6634b90abff318355f56, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: chr027_f01
-    second: {fileID: 2100000, guid: e0d61e5ecf7c6634b90abff318355f56, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: chr027_f02
-    second: {fileID: 2100000, guid: e0d61e5ecf7c6634b90abff318355f56, type: 2}
+  externalObjects: {}
   materials:
     materialImportMode: 2
     materialName: 0
