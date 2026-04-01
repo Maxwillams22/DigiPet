@@ -1,410 +1,202 @@
-\# Architecture — Vpet Digimon
+# Architecture - Vpet Digimon
 
+## Visao Geral
 
+Este projeto e um jogo de pet virtual em Unity 3D inspirado em Digimon.
 
-\## 🎯 Overview
+A arquitetura atual busca ser:
 
+- modular;
+- escalavel;
+- orientada a dados;
+- compativel com instanciacao dinamica de modelos.
 
+Ao mesmo tempo, e importante registrar que a implementacao real ainda esta em uma fase intermediaria: a visao arquitetural ja existe, mas parte do codigo ainda opera com acoplamento direto, `PlayerPrefs` simples e contratos implicitos por nome.
 
-This project is a Unity 3D virtual pet game inspired by Digimon.
+## Estrutura Central Atual
 
+### DigiPet
 
+O `DigiPet` e hoje o controlador central do projeto.
 
-The architecture is designed to be:
+Responsabilidades atuais no codigo:
 
-\- Modular
+- carregar a fase atual;
+- instanciar o prefab correspondente;
+- destruir ou desativar o modelo anterior;
+- controlar evolucao e regressao;
+- integrar feeding;
+- integrar `ChatBubble`;
+- integrar `VideoControlador`;
+- disparar nascimento;
+- disparar transicao de digievolucao bebe;
+- executar animacoes por trigger.
 
-\- Scalable
+Em outras palavras:
 
-\- Data-driven
+- a arquitetura atual ainda e fortemente centralizada em `DigiPet`.
 
-\- Compatible with dynamic model instantiation
+## Estrutura do Modelo
 
+Cada Digimon e instanciado dinamicamente.
 
+Estrutura logica esperada:
 
-\---
+Root GameObject do sistema
+  -> `slotDeModelo`
+    -> modelo ativo instanciado
 
+Regras atuais:
 
+- nunca editar diretamente um modelo colocado manualmente na cena como se fosse o modelo runtime;
+- sempre instanciar o prefab da fase;
+- ao trocar de fase, destruir ou desativar o modelo anterior;
+- manter compatibilidade com pontos auxiliares exigidos pelos sistemas.
 
-\## 🧩 Core Structure
+## Camada de Dados Atual
 
+### ScriptableObject `Digievolucoes`
 
+No codigo atual, `Digievolucoes` contem:
 
-\### Main Controller
+- `string digimon`
+- `GameObject[] fases`
 
+Ou seja:
 
+- hoje a camada de dados de evolucao ainda e simples;
+- ela define a linha de prefabs por fase;
+- ainda nao modela materiais, animacoes ou condicoes de evolucao.
 
-\*\*DigiPet (central script)\*\*
+Isso e importante porque a visao antiga da arquitetura mencionava mais dados nessa camada do que a implementacao realmente possui.
 
+### ScriptableObject `VideosDigievolucoes`
 
+Tambem existe uma camada de dados separada para videos:
 
-Responsibilities:
+- `VideoClip[] videosPorFase`
 
-\- Controls evolution
+Ela e usada nas evolucoes posteriores para tocar um clipe opcional antes da troca de modelo.
 
-\- Manages current Digimon state
+## Comunicacao Entre Sistemas
 
-\- Handles system integration (feeding, affection, etc.)
+### Estado Atual
 
-\- Spawns and replaces models
+Hoje a comunicacao entre sistemas acontece principalmente por:
 
+- referencias no Inspector;
+- chamadas diretas entre scripts;
+- busca por filhos com nomes fixos;
+- triggers de `Animator` com strings;
+- `PlayerPrefs` para persistencia simples.
 
+Exemplos:
 
-\---
+- `DigiPet` chama diretamente `chatBubbleUI.MostrarBanheiro()`;
+- `PainelBanheiroControlador` chama `digipet.ExecutarAnimacao("sleep")`;
+- `CarinhoDetector` chama `digiPet.Digievoluir()`;
+- varios sistemas procuram children como `PontoAlimento`, `PontoChatBubble`, `FocoCamera` e `SleepAura`.
 
+### Direcao Futura
 
+A direcao arquitetural desejada continua sendo:
 
-\### Model Structure
+- manter `DigiPet` como orquestrador central;
+- reduzir acoplamento com eventos;
+- isolar melhor estado, persistencia e apresentacao.
 
+## Sistemas Atuais
 
+Os sistemas que de fato ja aparecem no codigo atual sao:
 
-Each Digimon is instantiated dynamically:
+- evolucao;
+- nascimento;
+- transicao de digievolucao bebe;
+- feeding;
+- affection/carinho no ovo;
+- `ChatBubble`;
+- piscar olhos;
+- camera adaptativa;
+- video de transicao;
+- banheiro;
+- dormir/acordar.
 
+## Estado e Persistencia
 
+### Estado Atual
 
-Root GameObject (DigiPet)
+Hoje o projeto nao possui uma FSM formal nem uma estrutura central de stats.
 
-└── Model Holder (empty child)
+O estado esta distribuido entre:
 
-&#x20;    └── Active Digimon Model (instantiated prefab)
+- `faseAtual` em `PlayerPrefs`;
+- `comida` em `PlayerPrefs`;
+- flags temporarias como `estaComendo`;
+- contadores como `carinhoAtual`;
+- coroutines de sequencia;
+- estados visuais em UI, camera e animacao.
 
+### Persistencia Atual
 
+Atualmente a persistencia e local e simples:
 
-Rules:
+- `PlayerPrefs["faseAtual"]`
+- `PlayerPrefs["comida"]`
 
-\- Never modify models directly in scene
+### Persistencia Planejada
 
-\- Always instantiate prefabs
+No futuro, o sistema deve evoluir para salvar tambem:
 
-\- Always destroy old model on evolution
+- fase de evolucao;
+- stats do pet;
+- estado principal;
+- outras necessidades persistentes.
 
+## Estado de Modularidade
 
+### O que ja esta modularizado
 
-\---
+- varios sistemas possuem scripts proprios;
+- a cena usa prefabs de transicao separados;
+- dados de fases e videos ja estao em `ScriptableObjects`.
 
+### O que ainda esta acoplado
 
+- `DigiPet` concentra muita regra de runtime;
+- varios fluxos ainda dependem de strings e nomes fixos;
+- necessidades ainda nao passam por um gerenciador central;
+- transicoes misturam logica de gameplay com apresentacao;
+- o projeto ainda nao possui eventos ou FSM.
 
-\## 🧬 Data Layer
+## Regras Criticas da Arquitetura
 
+Estas regras continuam valendo:
 
+- todas as animacoes principais devem acontecer na mesma cena;
+- os modelos devem ser instanciados dinamicamente;
+- nao hardcodar dados especificos de Digimon fora da estrutura apropriada;
+- `DigiPet` deve continuar sendo o controlador central;
+- sistemas novos devem evitar aumentar o acoplamento atual.
 
-\### ScriptableObject: Digievolucoes
+## Anti-Patterns a Evitar
 
+- referencias diretas desnecessarias entre sistemas paralelos;
+- duplicar logica de fase fora do `DigiPet`;
+- criar dependencias novas baseadas em nomes magicos sem documentar;
+- misturar logica de gameplay com UI de forma irreversivel;
+- ampliar o uso direto de `PlayerPrefs` em muitos scripts sem um plano de persistencia.
 
+## Direcao Tecnica Recomendada
 
-Purpose:
+Os proximos passos naturais de maturidade tecnica sao:
 
-\- Define all evolution stages
+- formalizar stats e necessidades;
+- criar uma camada de save dedicada;
+- introduzir uma FSM leve;
+- introduzir eventos onde fizer sentido;
+- reduzir dependencias por nome fixo;
+- documentar melhor contratos de prefab e de cena.
 
+## Resumo
 
-
-Each entry contains:
-
-\- Stage ID
-
-\- Prefab reference
-
-\- Materials
-
-\- Animations (optional)
-
-
-
-Rules:
-
-\- No hardcoded evolution logic
-
-\- All evolution data must come from ScriptableObjects
-
-
-
-\---
-
-
-
-\## 🔄 System Architecture
-
-
-
-All systems must be modular and independent.
-
-
-
-Each system:
-
-\- Has its own script
-
-\- Communicates via DigiPet (or event system in future)
-
-\- Should NOT directly depend on other systems
-
-
-
-\---
-
-
-
-\### Current Systems
-
-
-
-\#### Evolution System
-
-\- Triggered by DigiPet
-
-\- Replaces model
-
-\- Applies new materials
-
-
-
-\#### Feeding System
-
-\- Spawns food object
-
-\- Syncs with hand animation
-
-\- Controls consumption effect
-
-
-
-\#### Affection System
-
-\- Detects gesture input
-
-\- Works within defined interaction area
-
-
-
-\#### Eye Blink System
-
-\- Handles texture swapping
-
-\- Works per model/material
-
-
-
-\#### Chat Bubble System
-
-\- Displays needs
-
-\- Time-based visibility
-
-
-
-\#### Video System
-
-\- Controlled by VideoControlador
-
-\- Uses CanvasGroup for fade
-
-
-
-\#### Camera System
-
-\- Follows Digimon
-
-\- Smooth tracking
-
-
-
-\---
-
-
-
-\## 🔗 Communication Flow
-
-
-
-Current:
-
-\- DigiPet acts as central orchestrator
-
-
-
-Future:
-
-\- Event-driven system (recommended)
-
-
-
-Example (future):
-
-
-
-FeedingSystem → Event → DigiPet → MoodSystem updates
-
-
-
-\---
-
-
-
-\## 🎮 State Management (Planned)
-
-
-
-Future system:
-
-
-
-Finite State Machine (FSM)
-
-
-
-Possible states:
-
-\- Idle
-
-\- Walking
-
-\- Eating
-
-\- Evolving
-
-\- Interacting
-
-
-
-Rules:
-
-\- Only one main state active at a time
-
-\- Transitions controlled by DigiPet
-
-
-
-\---
-
-
-
-\## 💾 Persistence Layer (Planned)
-
-
-
-Will store:
-
-\- Evolution stage
-
-\- Stats (hunger, mood, etc.)
-
-\- Current state
-
-
-
-Recommended:
-
-\- JSON or PlayerPrefs (initial)
-
-\- Expand later if needed
-
-
-
-\---
-
-
-
-\## ⚠️ Constraints (Critical Rules)
-
-
-
-\- All animations occur in the SAME scene
-
-\- Models are always dynamically instantiated
-
-\- No hardcoded Digimon data
-
-\- Systems must remain modular
-
-\- DigiPet must remain the central controller
-
-
-
-\---
-
-
-
-\## 🧱 Design Principles
-
-
-
-\### 1. Modularity
-
-Each system must be isolated.
-
-
-
-\### 2. Scalability
-
-New Digimon and evolutions should be easy to add.
-
-
-
-\### 3. Data-driven
-
-Use ScriptableObjects instead of hardcoded values.
-
-
-
-\### 4. Reusability
-
-Systems should work across all Digimon forms.
-
-
-
-\---
-
-
-
-\## 🚫 Anti-Patterns (DO NOT DO)
-
-
-
-\- Direct references between systems
-
-\- Hardcoding evolution logic
-
-\- Editing instantiated models directly
-
-\- Mixing UI logic with gameplay logic
-
-
-
-\---
-
-
-
-\## 🧠 Notes for AI Agents
-
-
-
-Before modifying any system:
-
-1\. Identify the responsible system
-
-2\. Check if DigiPet should control it
-
-3\. Avoid breaking dynamic instantiation
-
-4\. Preserve ScriptableObject usage
-
-
-
-\---
-
-
-
-\## 🚀 Future Improvements
-
-
-
-\- Event system for decoupling
-
-\- FSM for behavior control
-
-\- Better separation of concerns
-
-\- Dependency injection (optional)
-
-
-
+A arquitetura atual do projeto e centralizada em `DigiPet`, orientada a instanciacao dinamica e sustentada por `ScriptableObjects` simples. A visao de longo prazo continua modular e data-driven, mas a implementacao real ainda esta em transicao entre um prototipo funcional e uma base mais madura. Qualquer nova feature deve respeitar a estrutura atual sem reforcar os acoplamentos que o projeto pretende eliminar no futuro.
