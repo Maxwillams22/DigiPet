@@ -6,9 +6,13 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/SelecaoDigimon.unity
+    guid: 6757524ae3144c64896a051804641e90
+  - enabled: 1
     path: Assets/Scenes/Principal.unity
     guid: 99c9720ab356a0642a771bea13969a05
   m_configObjects:
+    com.unity.adaptivePerformance.basic.provider_settings: {fileID: 11400000, guid: 0fef92340a97c7e48accb739da068af8, type: 2}
     com.unity.adaptiveperformance.google.android.provider_settings: {fileID: 11400000, guid: 8568de6e9c203dd45b9f23663e7b4f83, type: 2}
     com.unity.adaptiveperformance.loader_settings: {fileID: 11400000, guid: d91bba65c01e5114985aa3d3778b82af, type: 2}
     com.unity.adaptiveperformance.simulator.provider_settings: {fileID: 11400000, guid: 1acf6fe326b3aac47b179e06854b3578, type: 2}

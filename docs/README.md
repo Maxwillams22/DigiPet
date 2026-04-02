@@ -13,6 +13,7 @@ Este indice organiza a documentacao atual do projeto para facilitar consulta tec
 - [DigiPet - Contrato Atual do Script Central](C:\Users\maxwi\OneDrive\Documents\Projetos%20Unity\DigiPet\docs\digipet_api.md)
 - [Contrato Atual dos Prefabs de Digimon](C:\Users\maxwi\OneDrive\Documents\Projetos%20Unity\DigiPet\docs\prefab_contract.md)
 - [Configuracao Atual da Cena Principal](C:\Users\maxwi\OneDrive\Documents\Projetos%20Unity\DigiPet\docs\scene_setup.md)
+- [Cena de Selecao de Digimon](C:\Users\maxwi\OneDrive\Documents\Projetos%20Unity\DigiPet\docs\selection_scene.md)
 - [Lacunas de Implementacao](C:\Users\maxwi\OneDrive\Documents\Projetos%20Unity\DigiPet\docs\implementation_gaps.md)
 
 ## Dados

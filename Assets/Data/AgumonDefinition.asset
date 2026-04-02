@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5d787332e409944db117e324da25b75, type: 3}
+  m_Name: AgumonDefinition
+  m_EditorClassIdentifier: Assembly-CSharp::DigimonDefinition
+  id: 1
+  displayName: Agumon
+  icon: {fileID: 0}
+  digievolucoes: {fileID: 11400000, guid: 9ea8f11d27b44d141abf8bf23b4cafeb, type: 2}
+  videosDigievolucoes: {fileID: 11400000, guid: 040306d81cc09594fb710ec57cf26734, type: 2}
+  previewPrefab: {fileID: 4758643581818488565, guid: b08cb73640cc1d94985329342b3f2ff7, type: 3}

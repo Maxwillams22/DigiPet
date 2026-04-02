@@ -6,6 +6,7 @@ using UnityEngine.Video;
 public class DigiPet : MonoBehaviour
 {
     public Transform slotDeModelo;
+    [Header("Fallback local")]
     public Digievolucoes digimonAtual; // Aqui você arrasta o ScriptableObject no Inspector
     public GameObject modeloAtual;
     private const string CHAVE_FASE = "faseAtual";
@@ -28,6 +29,8 @@ public class DigiPet : MonoBehaviour
     [SerializeField] private ChatBubble chatBubbleUI;
     void Start()
     {
+        AplicarDigimonSelecionadoSeExistir();
+
         int faseSalva = PlayerPrefs.GetInt(CHAVE_FASE, 0);
         videoControlador.EsconderVideor();
         ilha.SetActive(false);
@@ -36,6 +39,30 @@ public class DigiPet : MonoBehaviour
         ExibirBotoes(faseSalva);
         InicializarFase(faseSalva);
 
+    }
+
+    private void AplicarDigimonSelecionadoSeExistir()
+    {
+        if (!DigimonSelectionState.HasSelection)
+        {
+            return;
+        }
+
+        DigimonDefinition selected = DigimonSelectionState.SelectedDigimon;
+        if (selected == null)
+        {
+            return;
+        }
+
+        if (selected.digievolucoes != null)
+        {
+            digimonAtual = selected.digievolucoes;
+        }
+
+        if (selected.videosDigievolucoes != null)
+        {
+            videoDigievolucoes = selected.videosDigievolucoes;
+        }
     }
 
     // Update is called once per frame
