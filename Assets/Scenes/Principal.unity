@@ -4563,7 +4563,7 @@ MonoBehaviour:
   prefabAlimento: {fileID: 7793743302434966084, guid: ddaa1e5738208a947bc0e1bb0c84d5e7, type: 3}
   ilha: {fileID: 833985590}
   principio: {fileID: 1480254895}
-  sequenciaNascimentoPrefab: {fileID: 8274235027352460031, guid: bca706a63853ca64aa6b3c773fef5c15, type: 3}
+  sequenciaNascimentoPrefab: {fileID: 8274235027352460031, guid: fda76d91da216ce45bee64ea009a5aca, type: 3}
   localNascimento: {fileID: 78996072}
   painelPreto: {fileID: 2136518446}
   botoes: {fileID: 2046701501}
@@ -8558,7 +8558,7 @@ GameObject:
   - component: {fileID: 2811823214738325500}
   - component: {fileID: 3289375179200580966}
   m_Layer: 0
-  m_Name: Sphere
+  m_Name: OvoCacosInferiores
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10726,7 +10726,7 @@ GameObject:
   - component: {fileID: 4223381760966768831}
   - component: {fileID: 4223381760966768830}
   m_Layer: 0
-  m_Name: OvoRaiz
+  m_Name: OvoCacosSuperiores
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11822,7 +11822,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: -5449313595060703369, guid: 4d071db3b2787bb4eb31e3141ee17382, type: 3}
+  - {fileID: 2100000, guid: 02a13daff464e3d44affe3dfda3e1127, type: 2}
   - {fileID: 688385715164636043, guid: 4d071db3b2787bb4eb31e3141ee17382, type: 3}
   m_StaticBatchInfo:
     firstSubMesh: 0

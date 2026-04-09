@@ -27,11 +27,13 @@ public class DigiPet : MonoBehaviour
     private bool estaComendo = false;
 
     [SerializeField] private ChatBubble chatBubbleUI;
+    private DigimonProgressData progressoAtual;
+    private DigimonDefinition selectedDefinition;
     void Start()
     {
         AplicarDigimonSelecionadoSeExistir();
 
-        int faseSalva = PlayerPrefs.GetInt(CHAVE_FASE, 0);
+        int faseSalva = ObterFaseInicial();
         videoControlador.EsconderVideor();
         ilha.SetActive(false);
         principio.SetActive(false);
@@ -54,6 +56,8 @@ public class DigiPet : MonoBehaviour
             return;
         }
 
+        selectedDefinition = selected;
+
         if (selected.digievolucoes != null)
         {
             digimonAtual = selected.digievolucoes;
@@ -62,6 +66,11 @@ public class DigiPet : MonoBehaviour
         if (selected.videosDigievolucoes != null)
         {
             videoDigievolucoes = selected.videosDigievolucoes;
+        }
+
+        if (CurrentDigimonSession.HasProgress)
+        {
+            progressoAtual = CurrentDigimonSession.SelectedProgress;
         }
     }
 
@@ -83,14 +92,13 @@ public class DigiPet : MonoBehaviour
 
 
             // Recupera o valor atual de comida, ou 0 se não existir
-            int comida = PlayerPrefs.GetInt("comida", 0);
+            int comida = ObterComidaAtual();
 
             // Soma 10
             comida += 10;
 
             // Salva o novo valor
-            PlayerPrefs.SetInt("comida", comida);
-            PlayerPrefs.Save(); // força a gravação
+            SalvarComidaAtual(comida);
 
             Debug.Log("Ja comeu: " + comida);
 
@@ -100,7 +108,7 @@ public class DigiPet : MonoBehaviour
                 // Aqui você coloca a ação que deseja (ex: evoluir o bichinho)
                 Debug.Log("O bichinho está pronto para evoluir!");
                 //anim.SetTrigger("walk");
-                PlayerPrefs.SetInt("comida", 0);
+                SalvarComidaAtual(0);
 
                 chatBubbleUI.MostrarBanheiro();
             }
@@ -120,9 +128,16 @@ public class DigiPet : MonoBehaviour
     private IEnumerator SimularMordidas()
     {
         
-
         Animator anim = modeloAtual.GetComponent<Animator>();
-        anim.SetTrigger("eat");
+        if (anim == null)
+        {
+            anim = modeloAtual.GetComponentInChildren<Animator>(true);
+        }
+
+        if (anim != null)
+        {
+            anim.SetTrigger("eat");
+        }
 
         Transform pontoAlimento = EncontrarPontoAlimento(modeloAtual.transform);
 
@@ -190,19 +205,19 @@ public class DigiPet : MonoBehaviour
             modeloAtual = Instantiate(digimonAtual.fases[fase], slotDeModelo.position, slotDeModelo.rotation, slotDeModelo);
             faseAtual = fase;
 
-            Transform pontoChat = modeloAtual.transform.Find("PontoChatBubble");
+            if (fase == 0)
+            {
+                AplicarMaterialDoOvoNoModeloAtual();
+            }
+
+            Transform pontoChat = EncontrarTransformRecursivo(modeloAtual.transform, "PontoChatBubble");
             if (pontoChat != null && chatBubbleUI != null)
             {
                 chatBubbleUI.DefinirAlvo(pontoChat);
             }
 
-            Transform foco = new GameObject("FocoCamera").transform;
-            foco.SetParent(modeloAtual.transform);
-            foco.localPosition = Vector3.zero; // ajuste aqui se quiser subir a posição, tipo new Vector3(0, 1.5f, 0)
-            foco.localRotation = Quaternion.identity;
-
             // ✅ Verifica se o modelo tem um FocoCamera
-            Transform focoExistente = modeloAtual.transform.Find("FocoCamera");
+            Transform focoExistente = EncontrarTransformRecursivo(modeloAtual.transform, "FocoCamera");
             Debug.LogWarning("focoExistente. " + focoExistente);
             if (focoExistente == null)
             {
@@ -222,6 +237,39 @@ public class DigiPet : MonoBehaviour
         else
         {
             Debug.LogWarning("Fase inválida.");
+        }
+    }
+
+    private Transform EncontrarTransformRecursivo(Transform raiz, string nome)
+    {
+        foreach (Transform t in raiz.GetComponentsInChildren<Transform>(true))
+        {
+            if (t.name == nome)
+            {
+                return t;
+            }
+        }
+
+        return null;
+    }
+
+    private void AplicarMaterialDoOvoNoModeloAtual()
+    {
+        if (modeloAtual == null || selectedDefinition == null || selectedDefinition.eggMaterial == null)
+        {
+            return;
+        }
+
+        Renderer[] renderers = modeloAtual.GetComponentsInChildren<Renderer>(true);
+        foreach (Renderer rendererAtual in renderers)
+        {
+            Material[] materials = rendererAtual.materials;
+            for (int i = 0; i < materials.Length; i++)
+            {
+                materials[i] = selectedDefinition.eggMaterial;
+            }
+
+            rendererAtual.materials = materials;
         }
     }
 
@@ -284,8 +332,62 @@ public class DigiPet : MonoBehaviour
 
     public void SalvarFaseAtual()
     {
+        if (progressoAtual != null)
+        {
+            progressoAtual.faseAtual = faseAtual;
+            PersistirProgressoAtual();
+            return;
+        }
+
         PlayerPrefs.SetInt(CHAVE_FASE, faseAtual);
         PlayerPrefs.Save();
+    }
+
+    private int ObterFaseInicial()
+    {
+        if (progressoAtual != null)
+        {
+            return progressoAtual.faseAtual;
+        }
+
+        return PlayerPrefs.GetInt(CHAVE_FASE, 0);
+    }
+
+    private int ObterComidaAtual()
+    {
+        if (progressoAtual != null)
+        {
+            return progressoAtual.stats.comida;
+        }
+
+        return PlayerPrefs.GetInt("comida", 0);
+    }
+
+    private void SalvarComidaAtual(int comida)
+    {
+        if (progressoAtual != null)
+        {
+            progressoAtual.stats.comida = comida;
+            PersistirProgressoAtual();
+            return;
+        }
+
+        PlayerPrefs.SetInt("comida", comida);
+        PlayerPrefs.Save();
+    }
+
+    private void PersistirProgressoAtual()
+    {
+        if (progressoAtual == null)
+        {
+            return;
+        }
+
+        SaveSystem.TouchProgress(progressoAtual);
+        PlayerSaveData save = SaveSystem.Load();
+        SaveSystem.UpsertProgress(save, progressoAtual);
+        SaveSystem.Save(save);
+        CurrentDigimonSession.Set(CurrentDigimonSession.SelectedDefinition, progressoAtual);
     }
 
     private Bounds ObterBoundsDoModelo(GameObject modelo)
@@ -315,6 +417,7 @@ public class DigiPet : MonoBehaviour
         seqScript.ConfigurarBichinho(digimonAtual.fases[1]); // fase 1, que é o bichinho que nasce
         seqScript.PainelPretoCanvas = painelPreto;
         seqScript.botoes = botoes;
+        seqScript.ConfigurarMaterialDoOvo(selectedDefinition != null ? selectedDefinition.eggMaterial : null);
 
         // Salva a nova fase para garantir persistência
         faseAtual = 1;

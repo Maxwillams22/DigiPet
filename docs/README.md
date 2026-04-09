@@ -24,6 +24,7 @@ Este indice organiza a documentacao atual do projeto para facilitar consulta tec
 
 - [Stats e Necessidades - Estado Atual](C:\Users\maxwi\OneDrive\Documents\Projetos%20Unity\DigiPet\docs\stats_and_needs.md)
 - [Fluxo de Estado do Pet - Implementacao Atual](C:\Users\maxwi\OneDrive\Documents\Projetos%20Unity\DigiPet\docs\state_flow.md)
+- [Arquitetura de Save](C:\Users\maxwi\OneDrive\Documents\Projetos%20Unity\DigiPet\docs\save_architecture.md)
 
 ## Sistemas
 

@@ -210,3 +210,12 @@ Mas isso ainda nao faz parte da implementacao atual.
 ## Resumo
 
 Hoje `Digievolucoes` e um `ScriptableObject` simples e central para o projeto. Ele define, por ordem de indice, quais prefabs representam cada fase do Digimon. Toda a logica de carregamento de fase, evolucao e regressao depende desse array. A estrutura atual e suficiente para o pipeline existente, mas ainda nao modela materiais, animacoes ou condicoes de evolucao.
+
+## Relacao com `DigimonDefinition`
+
+No estado atual do projeto:
+
+- `Digievolucoes` define a sequencia de prefabs por fase;
+- `DigimonDefinition` define os dados de selecao e variacoes por especie.
+
+Isso significa que materiais especificos do ovo, por exemplo, nao precisam ficar em `Digievolucoes`. Eles podem ser definidos em `DigimonDefinition` e aplicados dinamicamente sobre o prefab compartilhado da fase inicial e da sequencia de nascimento.

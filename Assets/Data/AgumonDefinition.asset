@@ -17,4 +17,5 @@ MonoBehaviour:
   icon: {fileID: 0}
   digievolucoes: {fileID: 11400000, guid: 9ea8f11d27b44d141abf8bf23b4cafeb, type: 2}
   videosDigievolucoes: {fileID: 11400000, guid: 040306d81cc09594fb710ec57cf26734, type: 2}
+  eggMaterial: {fileID: 2100000, guid: eb733b423fe03f543b6956538b058f5f, type: 2}
   previewPrefab: {fileID: 4758643581818488565, guid: b08cb73640cc1d94985329342b3f2ff7, type: 3}

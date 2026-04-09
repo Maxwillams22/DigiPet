@@ -16,6 +16,7 @@ public class DigimonSelectionController : MonoBehaviour
     [SerializeField] private CanvasGroup transitionCanvasGroup;
     [SerializeField] private float transitionFadeDuration = 0.6f;
     [SerializeField] private float extraDelayAfterConfirmSound = 0.1f;
+    [SerializeField] private Text slotStatusText;
 
     private int currentIndex;
     private bool isTransitioning;
@@ -25,6 +26,7 @@ public class DigimonSelectionController : MonoBehaviour
         if (clearPreviousSelectionOnStart)
         {
             DigimonSelectionState.Clear();
+            CurrentDigimonSession.Clear();
         }
 
         if (availableDigimons == null || availableDigimons.Length == 0)
@@ -80,6 +82,30 @@ public class DigimonSelectionController : MonoBehaviour
             return;
         }
 
+        string digimonId = ResolveDigimonId(selected);
+        if (string.IsNullOrWhiteSpace(digimonId))
+        {
+            Debug.LogWarning("O Digimon selecionado precisa ter um id ou displayName configurado.");
+            return;
+        }
+
+        PlayerSaveData save = SaveSystem.Load();
+        DigimonProgressData progress = SaveSystem.GetActiveProgressByDigimonId(save, digimonId);
+        if (progress == null)
+        {
+            if (!SaveSystem.HasFreeActiveSlot(save))
+            {
+                Debug.LogWarning("Limite de 2 Digimons ativos atingido.");
+                RefreshView();
+                return;
+            }
+
+            progress = SaveSystem.CreateNewProgress(digimonId);
+            SaveSystem.UpsertProgress(save, progress);
+            SaveSystem.Save(save);
+        }
+
+        CurrentDigimonSession.Set(selected, progress);
         DigimonSelectionState.SetSelection(selected);
         StartCoroutine(ConfirmSelectionRoutine());
     }
@@ -92,6 +118,46 @@ public class DigimonSelectionController : MonoBehaviour
         }
 
         currentIndex = index;
+        RefreshView();
+    }
+
+    public void ResetSelectedDigimonProgress()
+    {
+        if (isTransitioning)
+        {
+            return;
+        }
+
+        DigimonDefinition selected = GetCurrentSelection();
+        string digimonId = ResolveDigimonId(selected);
+        if (string.IsNullOrWhiteSpace(digimonId))
+        {
+            Debug.LogWarning("Nao foi possivel resetar: Digimon sem id ou displayName.");
+            return;
+        }
+
+        bool removed = SaveSystem.ResetDigimonProgress(digimonId);
+        if (!removed)
+        {
+            Debug.Log($"Nenhum progresso salvo encontrado para '{digimonId}'.");
+        }
+        else
+        {
+            Debug.Log($"Progresso resetado para '{digimonId}'.");
+        }
+
+        if (CurrentDigimonSession.HasSelection &&
+            CurrentDigimonSession.SelectedDefinition == selected)
+        {
+            CurrentDigimonSession.Clear();
+        }
+
+        if (DigimonSelectionState.HasSelection &&
+            DigimonSelectionState.SelectedDigimon == selected)
+        {
+            DigimonSelectionState.Clear();
+        }
+
         RefreshView();
     }
 
@@ -118,6 +184,11 @@ public class DigimonSelectionController : MonoBehaviour
         {
             previewSpawner.ShowPreview(selected != null ? selected.previewPrefab : null);
         }
+
+        if (slotStatusText != null)
+        {
+            slotStatusText.text = BuildSlotStatusText(selected);
+        }
     }
 
     private DigimonDefinition GetCurrentSelection()
@@ -133,6 +204,52 @@ public class DigimonSelectionController : MonoBehaviour
     private bool HasAvailableDigimons()
     {
         return availableDigimons != null && availableDigimons.Length > 0;
+    }
+
+    private string BuildSlotStatusText(DigimonDefinition selected)
+    {
+        if (selected == null)
+        {
+            return "Sem Digimon selecionado";
+        }
+
+        PlayerSaveData save = SaveSystem.Load();
+        DigimonProgressData existing = SaveSystem.GetActiveProgressByDigimonId(save, ResolveDigimonId(selected));
+        if (existing != null)
+        {
+            return "Continuar";
+        }
+
+        if (SaveSystem.HasFreeActiveSlot(save))
+        {
+            int activeCount = 0;
+            foreach (DigimonProgressData progress in save.activeDigimons)
+            {
+                if (progress != null && progress.lifecycleState == DigimonLifecycleState.Active)
+                {
+                    activeCount++;
+                }
+            }
+
+            return "Novo progresso";
+        }
+
+        return $"Limite de {SaveSystem.MaxActiveDigimons} Digimons ativos atingido";
+    }
+
+    private string ResolveDigimonId(DigimonDefinition selected)
+    {
+        if (selected == null)
+        {
+            return null;
+        }
+
+        if (!string.IsNullOrWhiteSpace(selected.id))
+        {
+            return selected.id;
+        }
+
+        return selected.displayName;
     }
 
     private IEnumerator ConfirmSelectionRoutine()

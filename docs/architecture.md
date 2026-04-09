@@ -78,6 +78,18 @@ Tambem existe uma camada de dados separada para videos:
 
 Ela e usada nas evolucoes posteriores para tocar um clipe opcional antes da troca de modelo.
 
+### ScriptableObject `DigimonDefinition`
+
+Tambem existe uma camada de dados por Digimon selecionavel, usada pela cena de selecao e pela configuracao em runtime.
+
+Hoje ela pode concentrar:
+
+- identidade visual do Digimon;
+- linha evolutiva;
+- videos;
+- prefab de preview;
+- material do ovo compartilhado.
+
 ## Comunicacao Entre Sistemas
 
 ### Estado Atual

@@ -204,7 +204,7 @@ GameObject:
   - component: {fileID: 8403928427552607961}
   - component: {fileID: 3940372171807289673}
   m_Layer: 0
-  m_Name: gabumon
+  m_Name: Gabumon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1981,7 +1981,7 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 240e3c42997ff0a42af16e2f8c7b9816, type: 2}
+  - {fileID: 2100000, guid: e910325f34f4bd645ac1e12bc6941513, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

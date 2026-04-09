@@ -11,6 +11,7 @@ public class DigimonDefinition : ScriptableObject
     [Header("Dados de Gameplay")]
     public Digievolucoes digievolucoes;
     public VideosDigievolucoes videosDigievolucoes;
+    public Material eggMaterial;
 
     [Header("Preview na selecao")]
     public GameObject previewPrefab;

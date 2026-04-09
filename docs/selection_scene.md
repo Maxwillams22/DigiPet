@@ -29,6 +29,7 @@ Campos atuais:
 - `icon`
 - `digievolucoes`
 - `videosDigievolucoes`
+- `eggMaterial`
 - `previewPrefab`
 
 ### `DigimonSelectionState`
@@ -74,6 +75,7 @@ Responsabilidade:
 - controlar a lista de Digimon disponiveis;
 - trocar o preview atual;
 - atualizar nome e icone na UI;
+- informar se o Digimon vai iniciar ou continuar progresso;
 - confirmar a escolha;
 - tocar som de confirmacao;
 - executar fade de transicao;
@@ -85,6 +87,7 @@ Metodos publicos:
 - `PreviousDigimon()`
 - `ConfirmSelection()`
 - `SelectDigimonByIndex(int index)`
+- `ResetSelectedDigimonProgress()`
 
 ## Integracao com DigiPet
 
@@ -115,6 +118,7 @@ Para cada Digimon selecionavel:
    - `icon` opcional
    - `digievolucoes`
    - `videosDigievolucoes`
+   - `eggMaterial` para o prefab compartilhado do ovo
    - `previewPrefab`
 
 ## 2. Criar a cena de selecao
@@ -131,6 +135,7 @@ Objetos recomendados:
 - um `Transform` vazio para `previewAnchor`
 - UI com:
   - texto do nome
+  - texto opcional de status do slot
   - imagem opcional do icone
   - botao anterior
   - botao proximo
@@ -144,12 +149,17 @@ No `DigimonSelectionController`:
 - botao anterior -> `PreviousDigimon()`
 - botao proximo -> `NextDigimon()`
 - botao confirmar -> `ConfirmSelection()`
+- botao opcional de reset/debug -> `ResetSelectedDigimonProgress()`
 
 ## 4. Definir os Digimon disponiveis
 
 No array `availableDigimons`:
 
 - adicionar um `DigimonDefinition` por Digimon selecionavel.
+
+Opcional:
+
+- ligar `slotStatusText` para mostrar se o Digimon selecionado vai iniciar novo progresso, continuar existente ou se o limite de 2 slots foi atingido.
 
 ## 5. Configurar o preview
 

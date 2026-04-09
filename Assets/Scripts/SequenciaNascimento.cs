@@ -3,15 +3,23 @@ using UnityEngine;
 
 public class SequenciaNascimento : MonoBehaviour
 {
+    [Header("Materiais do Ovo")]
+    [SerializeField] private Renderer[] renderersOvoInteiroCascaExterna;
+    [SerializeField] private Renderer[] renderersOvoRachadoCascaExterna;
+    [SerializeField] private Transform raizCacosQuebrados;
+    [SerializeField] private Renderer esferaOvoQuebradoRenderer;
+    [SerializeField] private int materialIndexCascaExterna = 0;
 
-    public ExplosaoOvo explosaoOvo; // Referência ao script de explosão
+    private Material materialDoOvo;
+
+    public ExplosaoOvo explosaoOvo;
 
     public float amplitude = 10f;
     public float velocidade = 5f;
-    public float duracao = 2f; // quanto tempo chacoalha
+    public float duracao = 2f;
 
     private Quaternion rotacaoInicial;
-    private bool chacoalhando = false;
+    private bool chacoalhando;
 
     [Header("Modelos do Ovo")]
     public GameObject ovoInteiro;
@@ -23,16 +31,16 @@ public class SequenciaNascimento : MonoBehaviour
     public AudioClip somRachadura;
     public AudioClip somCacos;
 
-    [Header("Configuração do Bichinho")]
-    public Transform slotDoBichinho; // ponto onde o bichinho será instanciado
+    [Header("Configuracao do Bichinho")]
+    public Transform slotDoBichinho;
     private GameObject prefabDoBichinho;
     private GameObject bichinhoInstanciado;
 
-    [Header("Animação do Ovo")]
-    public OvoChacoalhante shakeScript; // script que faz o ovo chacoalhar
+    [Header("Animacao do Ovo")]
+    public OvoChacoalhante shakeScript;
 
     [Header("Fundo Preto 3D")]
-    public MeshRenderer fundoRenderer; // o Quad preto
+    public MeshRenderer fundoRenderer;
     public MeshRenderer pisoRenderer;
     public CanvasGroup PainelPretoCanvas;
     public float panelFadeDuration = 1f;
@@ -44,11 +52,12 @@ public class SequenciaNascimento : MonoBehaviour
 
     void Start()
     {
-        // Pega material instanciado do fundo
         fundoMat = fundoRenderer.material;
         pisoMat = pisoRenderer.material;
         fundoMat.color = new Color(0, 0, 0, 0);
         pisoMat.color = new Color(0, 0, 0, 0);
+
+        AplicarMaterialDoOvo();
         StartCoroutine(RotinaNascimento());
     }
 
@@ -57,75 +66,151 @@ public class SequenciaNascimento : MonoBehaviour
         prefabDoBichinho = prefab;
     }
 
+    public void ConfigurarMaterialDoOvo(Material material)
+    {
+        materialDoOvo = material;
+        AplicarMaterialDoOvo();
+    }
+
+    private void AplicarMaterialDoOvo()
+    {
+        if (materialDoOvo == null)
+        {
+            return;
+        }
+
+        AplicarMateriaisNosRenderers(renderersOvoInteiroCascaExterna, materialDoOvo, "ovo inteiro");
+        AplicarMateriaisNosRenderers(renderersOvoRachadoCascaExterna, materialDoOvo, "ovo rachado externo");
+        AplicarMaterialNosCacos(raizCacosQuebrados, materialDoOvo);
+        AplicarMaterialEmIndice(esferaOvoQuebradoRenderer, materialIndexCascaExterna, materialDoOvo, "esfera do ovo quebrado");
+    }
+
+    private void AplicarMateriaisNosRenderers(Renderer[] renderers, Material material, string debugLabel)
+    {
+        if (renderers == null || renderers.Length == 0)
+        {
+            Debug.LogWarning($"SequenciaNascimento: nenhum renderer configurado para {debugLabel}.");
+            return;
+        }
+
+        for (int i = 0; i < renderers.Length; i++)
+        {
+            AplicarMaterialEmIndice(renderers[i], materialIndexCascaExterna, material, $"{debugLabel} [{i}]");
+        }
+    }
+
+    private void AplicarMaterialNosCacos(Transform root, Material material)
+    {
+        if (root == null || material == null)
+        {
+            Debug.LogWarning("SequenciaNascimento: raiz dos cacos nao configurada ou material do ovo ausente.");
+            return;
+        }
+
+        Renderer[] renderers = root.GetComponentsInChildren<Renderer>(true);
+        if (renderers.Length == 0)
+        {
+            Debug.LogWarning("SequenciaNascimento: nenhum Renderer encontrado na raiz dos cacos.");
+        }
+
+        foreach (Renderer currentRenderer in renderers)
+        {
+            AplicarMaterialEmIndice(currentRenderer, materialIndexCascaExterna, material, currentRenderer.name);
+            }
+    }
+
+    private void AplicarMaterialEmIndice(Renderer rendererTarget, int materialIndex, Material material, string debugLabel)
+    {
+        if (rendererTarget == null || material == null)
+        {
+            Debug.LogWarning($"SequenciaNascimento: renderer nao configurado para {debugLabel}.");
+            return;
+        }
+
+        Material[] materials = rendererTarget.materials;
+        if (materialIndex < 0 || materialIndex >= materials.Length)
+        {
+            Debug.LogWarning($"SequenciaNascimento: indice de material invalido em {debugLabel}. Indice atual: {materialIndex}, materiais disponiveis: {materials.Length}.");
+            return;
+        }
+
+        materials[materialIndex] = material;
+        rendererTarget.materials = materials;
+    }
+
     private IEnumerator RotinaNascimento()
     {
         botoes.gameObject.SetActive(false);
 
-        // Fade in do fundo preto
         yield return StartCoroutine(FadeInFundo());
 
         yield return new WaitForSeconds(4f);
 
         ovoInteiro.SetActive(true);
-        yield return StartCoroutine(FadeOutPanelPretoCanvas());         
+        yield return StartCoroutine(FadeOutPanelPretoCanvas());
 
-        // Fade in do ovo inteiro
         SetAlphaRecursivo(ovoInteiro, 0f);
         yield return StartCoroutine(FadeObjeto(ovoInteiro, 0f, 1f, 1f));
 
         yield return new WaitForSeconds(2f);
 
-        // 2. Primeiro chacoalhar
-        ComecarChacoalhar();
-        yield return new WaitForSeconds(4f);
-    
-        // 4. Segundo chacoalhar
         ComecarChacoalhar();
         yield return new WaitForSeconds(4f);
 
-        // 5. Troca para ovo rachado + som
+        ComecarChacoalhar();
+        yield return new WaitForSeconds(4f);
+
         ovoInteiro.SetActive(false);
         ovoRachado.SetActive(true);
-/*
-        audioSource.clip = somRachadura;
-        audioSource.Play();*/
 
-        if (somRachadura != null) audioSource.PlayOneShot(somRachadura);
+        if (somRachadura != null)
+        {
+            audioSource.PlayOneShot(somRachadura);
+        }
         yield return new WaitForSeconds(3f);
 
-        // 6. Troca para ovo cacos + som dos estilhaços
         ovoRachado.SetActive(false);
         ovoCacos.SetActive(true);
-        
 
-        // 7. Instancia o bichinho e toca animação
         if (prefabDoBichinho != null && slotDoBichinho != null)
         {
             bichinhoInstanciado = Instantiate(prefabDoBichinho, slotDoBichinho.position, slotDoBichinho.rotation, slotDoBichinho);
             Animator anim = bichinhoInstanciado.GetComponent<Animator>();
+            if (anim == null)
+            {
+                anim = bichinhoInstanciado.GetComponentInChildren<Animator>(true);
+            }
+
             if (anim != null)
             {
                 anim.SetTrigger("pulo");
-                // Ativa a explosão do ovo
-                if (explosaoOvo != null)
+            }
+
+            if (explosaoOvo != null)
+            {
+                if (somCacos != null)
                 {
-                    if (somCacos != null) audioSource.PlayOneShot(somCacos);
-                    explosaoOvo.Explodir();
+                    audioSource.PlayOneShot(somCacos);
                 }
+
+                explosaoOvo.Explodir();
             }
         }
 
-        // 8. (Opcional) Espera alguns segundos e destrói a sequência
         yield return new WaitForSeconds(5f);
         yield return StartCoroutine(FadeInPanelPretoCanvas());
         ovoCacos.gameObject.SetActive(false);
-        bichinhoInstanciado.gameObject.SetActive(false);
-       
+
+        if (bichinhoInstanciado != null)
+        {
+            bichinhoInstanciado.gameObject.SetActive(false);
+        }
+
         yield return new WaitForSeconds(3f);
 
         yield return StartCoroutine(FadeOutFundo());
-       
-        Destroy(gameObject); // Remove o objeto da sequência
+
+        Destroy(gameObject);
 
         botoes.gameObject.SetActive(true);
     }
@@ -135,7 +220,9 @@ public class SequenciaNascimento : MonoBehaviour
         rotacaoInicial = ovoInteiro.transform.localRotation;
 
         if (!chacoalhando)
+        {
             StartCoroutine(Chacoalhar());
+        }
     }
 
     private IEnumerator Chacoalhar()
@@ -152,13 +239,12 @@ public class SequenciaNascimento : MonoBehaviour
             yield return null;
         }
 
-        // Volta suave à rotação original
         float t = 0f;
         Quaternion rotacaoAtual = ovoInteiro.transform.localRotation;
         while (t < 1f)
         {
             ovoInteiro.transform.localRotation = Quaternion.Slerp(rotacaoAtual, rotacaoInicial, t);
-            t += Time.deltaTime * 2f; // velocidade do retorno
+            t += Time.deltaTime * 2f;
             yield return null;
         }
 
@@ -166,16 +252,15 @@ public class SequenciaNascimento : MonoBehaviour
         chacoalhando = false;
     }
 
-    // Ajuda: faz fade em objetos com materiais
     IEnumerator FadeInFundo()
     {
         float tempo = 0f;
-        float duracao = 1f;
+        float duracaoFade = 1f;
 
-        while (tempo < duracao)
+        while (tempo < duracaoFade)
         {
             tempo += Time.deltaTime;
-            float alpha = tempo / duracao;
+            float alpha = tempo / duracaoFade;
 
             SetAlpha(fundoRenderer, alpha);
             SetAlpha(pisoRenderer, alpha);
@@ -189,12 +274,12 @@ public class SequenciaNascimento : MonoBehaviour
     IEnumerator FadeOutFundo()
     {
         float tempo = 0f;
-        float duracao = 1f;
+        float duracaoFade = 1f;
 
-        while (tempo < duracao)
+        while (tempo < duracaoFade)
         {
             tempo += Time.deltaTime;
-            float alpha = 1f - (tempo / duracao);
+            float alpha = 1f - (tempo / duracaoFade);
 
             SetAlpha(fundoRenderer, alpha);
             SetAlpha(pisoRenderer, alpha);
@@ -215,16 +300,15 @@ public class SequenciaNascimento : MonoBehaviour
         }
     }
 
-    // Ajuda: faz fade em objetos com materiais
     IEnumerator FadeObjeto(GameObject obj, float from, float to, float duration)
     {
-        float elapsed = 0;
+        float elapsed = 0f;
         Renderer[] renderers = obj.GetComponentsInChildren<Renderer>();
         while (elapsed < duration)
         {
             foreach (Renderer rend in renderers)
             {
-                foreach (var mat in rend.materials)
+                foreach (Material mat in rend.materials)
                 {
                     if (mat.HasProperty("_Color"))
                     {
@@ -251,7 +335,7 @@ public class SequenciaNascimento : MonoBehaviour
                     Color col = mat.color;
                     col.a = alpha;
                     mat.color = col;
-                    mat.SetFloat("_Mode", 2); // transparente
+                    mat.SetFloat("_Mode", 2f);
                     mat.EnableKeyword("_ALPHABLEND_ON");
                     mat.renderQueue = 3000;
                 }
@@ -268,7 +352,7 @@ public class SequenciaNascimento : MonoBehaviour
         while (timer < panelFadeDuration)
         {
             timer += Time.deltaTime;
-            PainelPretoCanvas.alpha = Mathf.Lerp(0, 1, timer / panelFadeDuration);
+            PainelPretoCanvas.alpha = Mathf.Lerp(0f, 1f, timer / panelFadeDuration);
             yield return null;
         }
 
@@ -278,7 +362,6 @@ public class SequenciaNascimento : MonoBehaviour
 
     private IEnumerator FadeOutPanelPretoCanvas()
     {
-        // Fade out no painel preto
         PainelPretoCanvas.gameObject.SetActive(true);
         PainelPretoCanvas.alpha = 1f;
 
@@ -288,12 +371,11 @@ public class SequenciaNascimento : MonoBehaviour
         while (timer < panelFadeDuration)
         {
             timer += Time.deltaTime;
-            PainelPretoCanvas.alpha = Mathf.Lerp(startAlpha, 0, timer / panelFadeDuration);
+            PainelPretoCanvas.alpha = Mathf.Lerp(startAlpha, 0f, timer / panelFadeDuration);
             yield return null;
         }
 
         PainelPretoCanvas.alpha = 0f;
         PainelPretoCanvas.gameObject.SetActive(false);
-
     }
 }

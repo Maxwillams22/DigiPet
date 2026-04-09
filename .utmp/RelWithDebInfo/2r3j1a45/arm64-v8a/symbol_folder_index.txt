@@ -1,0 +1,1 @@
+C:\Users\maxwi\OneDrive\Documents\Projetos Unity\DigiPet\Library\Bee\Android\Prj\IL2CPP\Gradle\unityLibrary\build\intermediates\cxx\RelWithDebInfo\2r3j1a45\obj\arm64-v8a

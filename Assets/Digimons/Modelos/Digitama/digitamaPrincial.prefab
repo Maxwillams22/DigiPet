@@ -14,7 +14,7 @@ GameObject:
   - component: {fileID: 5028793000683928579}
   - component: {fileID: 4802030016191487676}
   m_Layer: 7
-  m_Name: digitama
+  m_Name: digitamaPrincial
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
