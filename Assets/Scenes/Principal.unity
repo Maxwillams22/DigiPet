@@ -988,10 +988,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   alvo: {fileID: 1531376012}
-  offset: {x: 0, y: 2, z: -6}
+  offset: {x: 0, y: 1, z: -6}
   suavidadeMovimento: 3
-  margemEscala: 2
-  distanciaMinima: 4
+  margemEscala: 1.5
+  distanciaMinima: 6
 --- !u!1001 &363899327
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3425,6 +3425,10 @@ PrefabInstance:
       propertyPath: m_LocalPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -3861221431299768281, guid: 7f932043d222b114e91376a4a6630c28, type: 3}
+      propertyPath: m_StaticShadowCaster
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 7f932043d222b114e91376a4a6630c28, type: 3}
       propertyPath: m_Name
       value: ilha
@@ -4535,14 +4539,14 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1531376011}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0.7071068, z: -0.7071068, w: 0}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 30748750}
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 90, y: 180, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1531376013
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4557,6 +4561,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   slotDeModelo: {fileID: 30748750}
   digimonAtual: {fileID: 11400000, guid: 9ea8f11d27b44d141abf8bf23b4cafeb, type: 2}
+  digimonDefinitionsCatalog:
+  - {fileID: 11400000, guid: 54e4f017fd13d2a4f99cd69e2596221b, type: 2}
+  - {fileID: 11400000, guid: b30e43c4c2644ee41a382fc1596e0a3e, type: 2}
   modeloAtual: {fileID: 0}
   videoControlador: {fileID: 523857067}
   videoDigievolucoes: {fileID: 11400000, guid: 040306d81cc09594fb710ec57cf26734, type: 2}

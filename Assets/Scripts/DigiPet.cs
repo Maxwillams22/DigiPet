@@ -1,5 +1,6 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.Video;
 
@@ -8,6 +9,7 @@ public class DigiPet : MonoBehaviour
     public Transform slotDeModelo;
     [Header("Fallback local")]
     public Digievolucoes digimonAtual; // Aqui você arrasta o ScriptableObject no Inspector
+    [SerializeField] private DigimonDefinition[] digimonDefinitionsCatalog;
     public GameObject modeloAtual;
     private const string CHAVE_FASE = "faseAtual";
     private int faseAtual;
@@ -32,6 +34,7 @@ public class DigiPet : MonoBehaviour
     void Start()
     {
         AplicarDigimonSelecionadoSeExistir();
+        TentarCarregarSessaoDoSaveQuandoUnica();
 
         int faseSalva = ObterFaseInicial();
         videoControlador.EsconderVideor();
@@ -72,6 +75,80 @@ public class DigiPet : MonoBehaviour
         {
             progressoAtual = CurrentDigimonSession.SelectedProgress;
         }
+    }
+
+    private void TentarCarregarSessaoDoSaveQuandoUnica()
+    {
+        if (selectedDefinition != null && progressoAtual != null)
+        {
+            return;
+        }
+
+        PlayerSaveData save = SaveSystem.Load();
+        if (save == null || save.activeDigimons == null)
+        {
+            return;
+        }
+
+        List<DigimonProgressData> ativos = save.activeDigimons
+            .Where(progress => progress != null && progress.lifecycleState == DigimonLifecycleState.Active)
+            .ToList();
+
+        if (ativos.Count != 1)
+        {
+            return;
+        }
+
+        DigimonProgressData progressoUnico = ativos[0];
+        DigimonDefinition definition = EncontrarDigimonDefinitionPorId(progressoUnico.digimonId);
+        if (definition == null)
+        {
+            Debug.LogWarning($"DigiPet: nao foi possivel localizar DigimonDefinition para o digimonId '{progressoUnico.digimonId}'.");
+            return;
+        }
+
+        selectedDefinition = definition;
+        progressoAtual = progressoUnico;
+
+        if (definition.digievolucoes != null)
+        {
+            digimonAtual = definition.digievolucoes;
+        }
+
+        if (definition.videosDigievolucoes != null)
+        {
+            videoDigievolucoes = definition.videosDigievolucoes;
+        }
+
+        CurrentDigimonSession.Set(definition, progressoUnico);
+        DigimonSelectionState.SetSelection(definition);
+    }
+
+    private DigimonDefinition EncontrarDigimonDefinitionPorId(string digimonId)
+    {
+        if (string.IsNullOrWhiteSpace(digimonId) || digimonDefinitionsCatalog == null)
+        {
+            return null;
+        }
+
+        foreach (DigimonDefinition definition in digimonDefinitionsCatalog)
+        {
+            if (definition == null)
+            {
+                continue;
+            }
+
+            string definitionId = !string.IsNullOrWhiteSpace(definition.id)
+                ? definition.id
+                : definition.displayName;
+
+            if (definitionId == digimonId)
+            {
+                return definition;
+            }
+        }
+
+        return null;
     }
 
     // Update is called once per frame
@@ -463,6 +540,14 @@ public class DigiPet : MonoBehaviour
     public void ExecutarAnimacao(string animacao)
     {
         Animator anim = modeloAtual.GetComponent<Animator>();
-        anim.SetTrigger(animacao);
+        if (anim == null)
+        {
+            anim = modeloAtual.GetComponentInChildren<Animator>(true);
+        }
+
+        if (anim != null)
+        {
+            anim.SetTrigger(animacao);
+        }
     }
 }

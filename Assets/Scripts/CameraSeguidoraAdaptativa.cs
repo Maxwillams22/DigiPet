@@ -1,13 +1,13 @@
-using UnityEngine;
+Ôªøusing UnityEngine;
 
 public class CameraSeguidoraAdaptativa : MonoBehaviour
 {
-    public Transform alvo; // Alvo que a c‚mera seguir·
-    public Vector3 offset = new Vector3(0, 2, -6); // Offset base da c‚mera
+    public Transform alvo; // Alvo que a c√¢mera seguir√°
+    public Vector3 offset = new Vector3(0, 2, -6); // Offset base da c√¢mera
     public float suavidadeMovimento = 5f;
     public float margemEscala = 1.5f;
 
-    [Header("Limites de Dist‚ncia")]
+    [Header("Limites de Dist√¢ncia")]
     public float distanciaMinima = 5f;
 
     private Camera cam;
@@ -53,19 +53,14 @@ public class CameraSeguidoraAdaptativa : MonoBehaviour
         }
         Vector3 offsetAjustado = offset.normalized * (distanciaAjustada + zoomExtra);
 
-        // Calcula posiÁ„o da c‚mera com base no alvo
-        Vector3 destino = alvo.position + offsetAjustado;
-        transform.position = Vector3.Lerp(transform.position, destino, Time.deltaTime * suavidadeMovimento);
-
         Transform foco = EncontrarFocoCamera(alvo);
-        if (foco != null)
-        {
-            transform.LookAt(foco.position);
-        }
-        else
-        {
-            transform.LookAt(bounds.center);
-        }
+        Vector3 pontoDeEnquadramento = foco != null ? foco.position : bounds.center;
+
+        // Calcula posi√ß√£o da c√¢mera com base no ponto real de enquadramento.
+        // Usar o root do prefab deixa a c√¢mera baixa demais em Digimons altos.
+        Vector3 destino = pontoDeEnquadramento + offsetAjustado;
+        transform.position = Vector3.Lerp(transform.position, destino, Time.deltaTime * suavidadeMovimento);
+        transform.LookAt(pontoDeEnquadramento);
 
         if (emZoomTemporario)
         {
