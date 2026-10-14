@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class SequenciaNascimento : MonoBehaviour
 {
@@ -44,11 +45,15 @@ public class SequenciaNascimento : MonoBehaviour
     public MeshRenderer pisoRenderer;
     public CanvasGroup PainelPretoCanvas;
     public float panelFadeDuration = 1f;
+    [SerializeField] private float esperaComTelaPretaAntesDeRevelar = 0.15f;
+    [SerializeField] private float esperaComTelaPretaAntesDeVoltar = 0.15f;
 
     public GameObject botoes;
 
     private Material fundoMat;
     private Material pisoMat;
+    private bool retornarParaCenaAoFinal;
+    private string nomeCenaRetorno;
 
     void Start()
     {
@@ -70,6 +75,12 @@ public class SequenciaNascimento : MonoBehaviour
     {
         materialDoOvo = material;
         AplicarMaterialDoOvo();
+    }
+
+    public void ConfigurarRetornoParaCena(string nomeCena)
+    {
+        nomeCenaRetorno = nomeCena;
+        retornarParaCenaAoFinal = !string.IsNullOrWhiteSpace(nomeCena);
     }
 
     private void AplicarMaterialDoOvo()
@@ -140,17 +151,32 @@ public class SequenciaNascimento : MonoBehaviour
 
     private IEnumerator RotinaNascimento()
     {
-        botoes.gameObject.SetActive(false);
+        if (botoes != null)
+        {
+            botoes.gameObject.SetActive(false);
+        }
 
-        yield return StartCoroutine(FadeInFundo());
+        // Espera um frame para permitir que o controlador da cena dedicada
+        // injete as configuracoes antes da sequencia comecar.
+        yield return null;
 
-        yield return new WaitForSeconds(4f);
+        if (retornarParaCenaAoFinal)
+        {
+            PrepararEntradaDaCenaDedicada();
+            ovoInteiro.SetActive(true);
+            yield return StartCoroutine(RevelarOvoNaCenaDedicada());
+        }
+        else
+        {
+            yield return StartCoroutine(FadeInFundo());
+            yield return new WaitForSeconds(4f);
 
-        ovoInteiro.SetActive(true);
-        yield return StartCoroutine(FadeOutPanelPretoCanvas());
+            ovoInteiro.SetActive(true);
+            yield return StartCoroutine(FadeOutPanelPretoCanvas());
 
-        SetAlphaRecursivo(ovoInteiro, 0f);
-        yield return StartCoroutine(FadeObjeto(ovoInteiro, 0f, 1f, 1f));
+            SetAlphaRecursivo(ovoInteiro, 0f);
+            yield return StartCoroutine(FadeObjeto(ovoInteiro, 0f, 1f, 1f));
+        }
 
         yield return new WaitForSeconds(2f);
 
@@ -208,11 +234,26 @@ public class SequenciaNascimento : MonoBehaviour
 
         yield return new WaitForSeconds(3f);
 
+        if (retornarParaCenaAoFinal)
+        {
+            CenaNascimentoState.PrepararFaseAoRetornar(1);
+            CenaNascimentoState.PrepararFadeAoRetornar();
+            if (esperaComTelaPretaAntesDeVoltar > 0f)
+            {
+                yield return new WaitForSeconds(esperaComTelaPretaAntesDeVoltar);
+            }
+            SceneManager.LoadScene(nomeCenaRetorno);
+            yield break;
+        }
+
         yield return StartCoroutine(FadeOutFundo());
 
         Destroy(gameObject);
 
-        botoes.gameObject.SetActive(true);
+        if (botoes != null)
+        {
+            botoes.gameObject.SetActive(true);
+        }
     }
 
     public void ComecarChacoalhar()
@@ -357,13 +398,17 @@ public class SequenciaNascimento : MonoBehaviour
         }
 
         PainelPretoCanvas.alpha = 1f;
-        PainelPretoCanvas.gameObject.SetActive(false);
     }
 
     private IEnumerator FadeOutPanelPretoCanvas()
     {
         PainelPretoCanvas.gameObject.SetActive(true);
         PainelPretoCanvas.alpha = 1f;
+
+        if (esperaComTelaPretaAntesDeRevelar > 0f)
+        {
+            yield return new WaitForSeconds(esperaComTelaPretaAntesDeRevelar);
+        }
 
         float timer = 0f;
         float startAlpha = PainelPretoCanvas.alpha;
@@ -377,5 +422,67 @@ public class SequenciaNascimento : MonoBehaviour
 
         PainelPretoCanvas.alpha = 0f;
         PainelPretoCanvas.gameObject.SetActive(false);
+    }
+
+    private void PrepararEntradaDaCenaDedicada()
+    {
+        SetAlpha(fundoRenderer, 1f);
+        SetAlpha(pisoRenderer, 1f);
+
+        if (PainelPretoCanvas != null)
+        {
+            PainelPretoCanvas.gameObject.SetActive(true);
+            PainelPretoCanvas.alpha = 1f;
+        }
+    }
+
+    private IEnumerator RevelarOvoNaCenaDedicada()
+    {
+        SetAlphaRecursivo(ovoInteiro, 0f);
+
+        if (PainelPretoCanvas != null && esperaComTelaPretaAntesDeRevelar > 0f)
+        {
+            yield return new WaitForSeconds(esperaComTelaPretaAntesDeRevelar);
+        }
+
+        float timer = 0f;
+        while (timer < panelFadeDuration)
+        {
+            timer += Time.deltaTime;
+            float t = Mathf.Clamp01(timer / panelFadeDuration);
+
+            if (PainelPretoCanvas != null)
+            {
+                PainelPretoCanvas.alpha = Mathf.Lerp(1f, 0f, t);
+            }
+
+            DefinirAlphaDoObjeto(ovoInteiro, Mathf.Lerp(0f, 1f, t));
+            yield return null;
+        }
+
+        if (PainelPretoCanvas != null)
+        {
+            PainelPretoCanvas.alpha = 0f;
+            PainelPretoCanvas.gameObject.SetActive(false);
+        }
+
+        DefinirAlphaDoObjeto(ovoInteiro, 1f);
+    }
+
+    private void DefinirAlphaDoObjeto(GameObject obj, float alpha)
+    {
+        Renderer[] renderers = obj.GetComponentsInChildren<Renderer>(true);
+        foreach (Renderer rend in renderers)
+        {
+            foreach (Material mat in rend.materials)
+            {
+                if (mat.HasProperty("_Color"))
+                {
+                    Color col = mat.color;
+                    col.a = alpha;
+                    mat.color = col;
+                }
+            }
+        }
     }
 }

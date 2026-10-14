@@ -33,8 +33,8 @@ Hoje ele esta entre:
 
 - evolucao basica por indice de fase
 - regressao de fase
-- nascimento em mesma cena
-- transicao de digievolucao bebe
+- nascimento com suporte a cena dedicada
+- transicao de digievolucao bebe com suporte a cena dedicada
 - videos opcionais em evolucoes posteriores
 - efeito sonoro e visual de transicao
 
@@ -158,7 +158,8 @@ Adicionar:
 
 ## Restricoes que Nao Devem Ser Quebradas
 
-- todas as animacoes principais devem acontecer na mesma cena;
+- o fluxo principal do pet deve continuar controlado por `DigiPet`;
+- as transicoes dedicadas devem continuar sincronizadas com o save e com o retorno para a `Principal`;
 - os modelos devem continuar sendo instanciados dinamicamente;
 - `DigiPet` deve continuar sendo o controlador central;
 - a camada de dados deve continuar orientada a `ScriptableObjects` quando fizer sentido;

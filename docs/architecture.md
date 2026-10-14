@@ -30,6 +30,7 @@ Responsabilidades atuais no codigo:
 - integrar `VideoControlador`;
 - disparar nascimento;
 - disparar transicao de digievolucao bebe;
+- coordenar ida e volta de cenas dedicadas de transicao;
 - executar animacoes por trigger.
 
 Em outras palavras:
@@ -124,6 +125,8 @@ Os sistemas que de fato ja aparecem no codigo atual sao:
 - evolucao;
 - nascimento;
 - transicao de digievolucao bebe;
+- cena dedicada de nascimento;
+- cena dedicada de digievolucao bebe;
 - feeding;
 - affection/carinho no ovo;
 - `ChatBubble`;
@@ -184,7 +187,9 @@ No futuro, o sistema deve evoluir para salvar tambem:
 
 Estas regras continuam valendo:
 
-- todas as animacoes principais devem acontecer na mesma cena;
+- os modelos de gameplay continuam sendo instanciados dinamicamente;
+- o runtime principal continua centralizado em `DigiPet`;
+- transicoes principais agora podem acontecer em cenas dedicadas quando isso simplifica o fluxo;
 - os modelos devem ser instanciados dinamicamente;
 - nao hardcodar dados especificos de Digimon fora da estrutura apropriada;
 - `DigiPet` deve continuar sendo o controlador central;

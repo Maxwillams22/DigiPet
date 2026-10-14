@@ -30,6 +30,8 @@ Este indice organiza a documentacao atual do projeto para facilitar consulta tec
 
 - [Evolution System](C:\Users\maxwi\OneDrive\Documents\Projetos%20Unity\DigiPet\docs\systems\evolution.md)
 - [Birth Scene](C:\Users\maxwi\OneDrive\Documents\Projetos%20Unity\DigiPet\docs\systems\birth_scene.md)
+- [Cena Dedicada de Nascimento](C:\Users\maxwi\OneDrive\Documents\Projetos%20Unity\DigiPet\docs\systems\birth_scene_dedicated.md)
+- [Cena Dedicada de Digievolucao Bebe](C:\Users\maxwi\OneDrive\Documents\Projetos%20Unity\DigiPet\docs\systems\digievolucao_bebe_dedicated.md)
 - [Feeding System](C:\Users\maxwi\OneDrive\Documents\Projetos%20Unity\DigiPet\docs\systems\feeding.md)
 - [Affection System](C:\Users\maxwi\OneDrive\Documents\Projetos%20Unity\DigiPet\docs\systems\affection.md)
 - [Chat Bubble System](C:\Users\maxwi\OneDrive\Documents\Projetos%20Unity\DigiPet\docs\systems\chat_bubble.md)

@@ -18,4 +18,4 @@ MonoBehaviour:
   digievolucoes: {fileID: 11400000, guid: f8268a0ba19ed37458ae00ad38bc25bb, type: 2}
   videosDigievolucoes: {fileID: 0}
   eggMaterial: {fileID: 2100000, guid: 02a13daff464e3d44affe3dfda3e1127, type: 2}
-  previewPrefab: {fileID: 4677382719330981312, guid: 50d68eb6f24e30d4ba77c7995475c788, type: 3}
+  previewPrefab: {fileID: 4455333759756790836, guid: 97f3d4fa5e24bdd49a7471a92fb167ee, type: 3}

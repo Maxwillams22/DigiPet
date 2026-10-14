@@ -119,7 +119,7 @@ Transform:
   m_GameObject: {fileID: 4471958503501581935}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.718, z: 0}
+  m_LocalPosition: {x: 0, y: 0.528, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -235,7 +235,7 @@ PrefabInstance:
     - target: {fileID: 905030781260609675, guid: 164455fc4ec5a724d80f776b40d0bcce, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 86d97988483f3234581a326fd0803238, type: 2}
+      objectReference: {fileID: 2100000, guid: e9985cc26ad07cd408c48022f73108d7, type: 2}
     - target: {fileID: 905030781260609675, guid: 164455fc4ec5a724d80f776b40d0bcce, type: 3}
       propertyPath: 'm_Materials.Array.data[1]'
       value: 
@@ -255,7 +255,7 @@ PrefabInstance:
     - target: {fileID: 7557600420088324763, guid: 164455fc4ec5a724d80f776b40d0bcce, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 86d97988483f3234581a326fd0803238, type: 2}
+      objectReference: {fileID: 2100000, guid: e9985cc26ad07cd408c48022f73108d7, type: 2}
     - target: {fileID: 7557600420088324763, guid: 164455fc4ec5a724d80f776b40d0bcce, type: 3}
       propertyPath: 'm_Materials.Array.data[1]'
       value: 
@@ -311,10 +311,10 @@ MonoBehaviour:
   olhos:
   - rendererDoOlho: {fileID: 1557946002890945171}
     materialIndex: 0
-    materialPiscando: {fileID: 2100000, guid: e2107880c68ba1f44b2701e32be86d61, type: 2}
+    materialPiscando: {fileID: 2100000, guid: f2908114e2b28af429fa4e9d3356b745, type: 2}
   - rendererDoOlho: {fileID: 8210135357336709251}
     materialIndex: 0
-    materialPiscando: {fileID: 2100000, guid: e2107880c68ba1f44b2701e32be86d61, type: 2}
+    materialPiscando: {fileID: 2100000, guid: f2908114e2b28af429fa4e9d3356b745, type: 2}
   intervaloMinimoPiscada: 3
   intervaloMaximoPiscada: 5
   duracaoPiscada: 0.15

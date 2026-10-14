@@ -1,12 +1,14 @@
-using System.Collections;
+ï»¿using System.Collections;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class TransicaoDigievolucaoBebe : MonoBehaviour
 {
     public Digievolucoes digievolucoes; // Arraste o ScriptableObject
-    public Transform slotDeModelo; // Onde o novo modelo será instanciado
+    public Transform slotDeModelo; // Onde o novo modelo sera instanciado
+    [SerializeField] private Vector3 escalaModeloNovoNaTransicao = Vector3.one;
     public AudioClip somTransicao;
-    public GameObject particulasPrefab; // Prefab com ParticleSystem e textura de fumaça
+    public GameObject particulasPrefab; // Prefab com ParticleSystem e textura de fumaca
 
     private AudioSource audioSource;
 
@@ -22,10 +24,11 @@ public class TransicaoDigievolucaoBebe : MonoBehaviour
     private Material pisoMat;
 
     public DigiPet digiPet;
+    private bool retornarParaCenaAoFinal;
+    private string nomeCenaRetorno;
 
     void Start()
     {
-        // Pega material instanciado do fundo
         fundoMat = fundoRenderer.material;
         pisoMat = pisoRenderer.material;
         fundoMat.color = new Color(0, 0, 0, 0);
@@ -40,12 +43,43 @@ public class TransicaoDigievolucaoBebe : MonoBehaviour
         StartCoroutine(FazerTransicao(faseAtual, faseNova));
     }
 
+    public void IniciarTransicao(Digievolucoes novasDigievolucoes, int faseAtual, int faseNova)
+    {
+        digievolucoes = novasDigievolucoes;
+        StartCoroutine(FazerTransicao(faseAtual, faseNova));
+    }
+
+    public void ConfigurarRetornoParaCena(string nomeCena)
+    {
+        nomeCenaRetorno = nomeCena;
+        retornarParaCenaAoFinal = !string.IsNullOrWhiteSpace(nomeCena);
+    }
+
     private IEnumerator FazerTransicao(int faseAtual, int faseNova)
     {
+        if (digievolucoes == null || digievolucoes.fases == null)
+        {
+            Debug.LogError("TransicaoDigievolucaoBebe: Digievolucoes nao configurado.");
+            yield break;
+        }
 
-        botoes.gameObject.SetActive(false);
+        if (faseAtual < 0 || faseAtual >= digievolucoes.fases.Length)
+        {
+            Debug.LogError($"TransicaoDigievolucaoBebe: faseAtual invalida ({faseAtual}).");
+            yield break;
+        }
 
-        // Fade in do fundo preto
+        if (faseNova < 0 || faseNova >= digievolucoes.fases.Length)
+        {
+            Debug.LogError($"TransicaoDigievolucaoBebe: faseNova invalida ({faseNova}).");
+            yield break;
+        }
+
+        if (botoes != null)
+        {
+            botoes.gameObject.SetActive(false);
+        }
+
         yield return StartCoroutine(FadeInFundo());
 
         yield return new WaitForSeconds(1f);
@@ -53,63 +87,73 @@ public class TransicaoDigievolucaoBebe : MonoBehaviour
         if (cameraSeguidora != null)
         {
             cameraSeguidora.AtivarZoomPermanente(1f);
-            //cameraSeguidora.AplicarZoomTemporario(3f, 6f); // Afasta 3 unidades por 2 segundos
         }
-        
 
         yield return new WaitForSeconds(3f);
-
-        // Instancia o modelo da fase atual
-
-        
 
         GameObject modeloAntigo = Instantiate(digievolucoes.fases[faseAtual], slotDeModelo.position, slotDeModelo.rotation, slotDeModelo);
         yield return StartCoroutine(FadeOutPanelPretoCanvas());
 
         yield return new WaitForSeconds(4f);
 
-        // Instancia partículas
         if (particulasPrefab != null)
         {
             if (somTransicao != null)
             {
-                // Toca o som da digievolução
                 audioSource.Play();
             }
 
             particulasPrefab.SetActive(true);
             var ps = particulasPrefab.GetComponent<ParticleSystem>();
             if (ps != null) ps.Play();
+        }
 
-            //cameraSeguidora.IniciarShake(0.1f, 0.3f);
-            yield return null;
+        yield return null;
+        if (modeloAntigo != null)
+        {
             Destroy(modeloAntigo);
         }
-        yield return null;
+
         yield return new WaitForSeconds(0.5f);
         GameObject novoModelo = Instantiate(digievolucoes.fases[faseNova], slotDeModelo.position, slotDeModelo.rotation, slotDeModelo);
-        
-        // Espera o efeito acontecer
+        novoModelo.transform.localScale = escalaModeloNovoNaTransicao;
+        novoModelo.SetActive(true);
+
         yield return new WaitForSeconds(5f);
 
         yield return StartCoroutine(FadeInPanelPretoCanvas());
-                
+
         novoModelo.SetActive(false);
 
-        cameraSeguidora.DesativarZoomPermanente();
+        if (cameraSeguidora != null)
+        {
+            cameraSeguidora.DesativarZoomPermanente();
+        }
 
-        digiPet.FinalizarNascimento();
+        if (retornarParaCenaAoFinal)
+        {
+            CenaDigievolucaoBebeState.PrepararFaseAoRetornar(faseNova);
+            CenaDigievolucaoBebeState.PrepararFadeAoRetornar();
+            SceneManager.LoadScene(nomeCenaRetorno);
+            yield break;
+        }
+
+        if (digiPet != null)
+        {
+            digiPet.FinalizarNascimento();
+        }
 
         yield return new WaitForSeconds(3f);
 
-        yield return StartCoroutine(FadeOutFundo());   
+        yield return StartCoroutine(FadeOutFundo());
         Destroy(gameObject);
 
-        botoes.gameObject.SetActive(true);
-
+        if (botoes != null)
+        {
+            botoes.gameObject.SetActive(true);
+        }
     }
 
-    // Ajuda: faz fade em objetos com materiais
     IEnumerator FadeInFundo()
     {
         float tempo = 0f;
@@ -158,7 +202,6 @@ public class TransicaoDigievolucaoBebe : MonoBehaviour
         }
     }
 
-    // Ajuda: faz fade em objetos com materiais
     IEnumerator FadeObjeto(GameObject obj, float from, float to, float duration)
     {
         float elapsed = 0;
@@ -194,7 +237,7 @@ public class TransicaoDigievolucaoBebe : MonoBehaviour
                     Color col = mat.color;
                     col.a = alpha;
                     mat.color = col;
-                    mat.SetFloat("_Mode", 2); // transparente
+                    mat.SetFloat("_Mode", 2);
                     mat.EnableKeyword("_ALPHABLEND_ON");
                     mat.renderQueue = 3000;
                 }
@@ -221,7 +264,6 @@ public class TransicaoDigievolucaoBebe : MonoBehaviour
 
     private IEnumerator FadeOutPanelPretoCanvas()
     {
-        // Fade out no painel preto
         PainelPretoCanvas.gameObject.SetActive(true);
         PainelPretoCanvas.alpha = 1f;
 
@@ -237,6 +279,5 @@ public class TransicaoDigievolucaoBebe : MonoBehaviour
 
         PainelPretoCanvas.alpha = 0f;
         PainelPretoCanvas.gameObject.SetActive(false);
-
     }
 }

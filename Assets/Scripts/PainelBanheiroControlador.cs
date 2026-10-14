@@ -20,10 +20,12 @@ public class PainelBanheiroControlador : MonoBehaviour
     public GameObject FundoDormir;
     public DigiPet digipet;
     public GameObject particulasSleepAura;
+    [SerializeField] private GameObject menuAcoes;
 
     public Light luzPrincipal;
 
     private GameObject SleepAura;
+    private bool menuAcoesEstavaAtivo;
 
     [SerializeField] private ChatBubble chatBubbleUI;
 
@@ -48,6 +50,7 @@ public class PainelBanheiroControlador : MonoBehaviour
 
     private IEnumerator RotinaUsarBanheiro()
     {
+        EsconderMenuAcoes();
         FundoBanheiro.SetActive(true);
         FundoDormir.SetActive(false);
         yield return new WaitForSeconds(2f);
@@ -68,6 +71,7 @@ public class PainelBanheiroControlador : MonoBehaviour
 
         yield return new WaitForSeconds(6f);
         FecharPainel();
+        MostrarMenuAcoesSeNecessario();
     }
 
     public void AbrirPainelBanheiro()
@@ -84,6 +88,7 @@ public class PainelBanheiroControlador : MonoBehaviour
 
     private IEnumerator RotinaDormir()
     {
+        EsconderMenuAcoes();
         FundoDormir.SetActive(true);
         FundoBanheiro.SetActive(false);
         yield return new WaitForSeconds(0.3f);
@@ -102,6 +107,7 @@ public class PainelBanheiroControlador : MonoBehaviour
         if (pontoSleepAura != null)
         {
             SleepAura = Instantiate(particulasSleepAura, pontoSleepAura.position, pontoSleepAura.rotation);
+            SleepAura.transform.localScale = pontoSleepAura.localScale;
         }
 
         FecharOlhosDoModeloAtual();
@@ -109,6 +115,7 @@ public class PainelBanheiroControlador : MonoBehaviour
         yield return new WaitForSeconds(4f);
         luzPrincipal.intensity = 0f;
         FecharPainel();
+        MostrarMenuAcoesSeNecessario();
         yield return new WaitForSeconds(1.5f);
 
         if (somMusicaDormindo != null)
@@ -215,5 +222,31 @@ public class PainelBanheiroControlador : MonoBehaviour
         }
 
         return null;
+    }
+
+    private void EsconderMenuAcoes()
+    {
+        if (menuAcoes == null)
+        {
+            return;
+        }
+
+        menuAcoesEstavaAtivo = menuAcoes.activeSelf;
+
+        MenuAcoesUI menuAcoesUI = menuAcoes.GetComponentInChildren<MenuAcoesUI>(true);
+        if (menuAcoesUI != null)
+        {
+            menuAcoesUI.FecharMenuImediato();
+        }
+
+        menuAcoes.SetActive(false);
+    }
+
+    private void MostrarMenuAcoesSeNecessario()
+    {
+        if (menuAcoes != null && menuAcoesEstavaAtivo)
+        {
+            menuAcoes.SetActive(true);
+        }
     }
 }

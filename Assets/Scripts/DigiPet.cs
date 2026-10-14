@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.Video;
 
 public class DigiPet : MonoBehaviour
@@ -22,27 +23,45 @@ public class DigiPet : MonoBehaviour
     public GameObject sequenciaNascimentoPrefab; // Prefab com o script SequenciaNascimento já configurado
     public Transform localNascimento;
 
+    [Header("Transicao da Cena de Nascimento")]
+    [SerializeField] private bool usarCenaDedicadaParaNascimento = true;
+    [SerializeField] private string nomeCenaNascimento = "Nascimento";
+    [SerializeField] private float duracaoFadeParaCenaNascimento = 1f;
+    [SerializeField] private float esperaComTelaPretaAntesDaCenaNascimento = 1f;
+    [SerializeField] private float duracaoFadeAoVoltarDaCenaNascimento = 1f;
+    [SerializeField] private float esperaComTelaPretaAoVoltarDaCenaNascimento = 0.15f;
+
     public CanvasGroup painelPreto;
     public GameObject botoes;
 
+    [Header("Digievolucao Bebe > Treinamento")]
     public GameObject TransicaoDigievolucaoBebePrefab;
+    [SerializeField] private bool usarCenaDedicadaParaDigievolucaoBebe = true;
+    [SerializeField] private string nomeCenaDigievolucaoBebe = "DigievolucaoBebe";
     private bool estaComendo = false;
 
     [SerializeField] private ChatBubble chatBubbleUI;
     private DigimonProgressData progressoAtual;
     private DigimonDefinition selectedDefinition;
+    private bool transicaoNascimentoEmAndamento;
     void Start()
     {
         AplicarDigimonSelecionadoSeExistir();
         TentarCarregarSessaoDoSaveQuandoUnica();
 
-        int faseSalva = ObterFaseInicial();
+        int? faseForcadaAoRetornar = CenaDigievolucaoBebeState.ConsumirFaseAoRetornar() ?? CenaNascimentoState.ConsumirFaseAoRetornar();
+        int faseSalva = faseForcadaAoRetornar ?? ObterFaseInicial();
         videoControlador.EsconderVideor();
         ilha.SetActive(false);
         principio.SetActive(false);
 
         ExibirBotoes(faseSalva);
         InicializarFase(faseSalva);
+        if (faseForcadaAoRetornar.HasValue)
+        {
+            SalvarFaseAtual();
+        }
+        AplicarFadeDeRetornoSeNecessario();
 
     }
 
@@ -482,6 +501,17 @@ public class DigiPet : MonoBehaviour
 
     public void IniciarNascimento()
     {
+        if (transicaoNascimentoEmAndamento)
+        {
+            return;
+        }
+
+        if (usarCenaDedicadaParaNascimento)
+        {
+            StartCoroutine(RotinaIrParaCenaNascimento());
+            return;
+        }
+
         // Esconde o modelo atual, se houver (ex: o ovo inicial da fase 0)
         if (modeloAtual != null)
             modeloAtual.SetActive(false);
@@ -501,6 +531,39 @@ public class DigiPet : MonoBehaviour
         StartCoroutine(DigievoluirDepoisDeDelay(faseAtual));
     }
 
+    private IEnumerator RotinaIrParaCenaNascimento()
+    {
+        transicaoNascimentoEmAndamento = true;
+
+        if (botoes != null)
+        {
+            botoes.SetActive(false);
+        }
+
+        if (painelPreto != null)
+        {
+            yield return StartCoroutine(FadeInPainelPreto(duracaoFadeParaCenaNascimento));
+        }
+
+        if (modeloAtual != null)
+        {
+            modeloAtual.SetActive(false);
+        }
+
+        if (esperaComTelaPretaAntesDaCenaNascimento > 0f)
+        {
+            yield return new WaitForSeconds(esperaComTelaPretaAntesDaCenaNascimento);
+        }
+
+        CenaNascimentoState.ConfigurarNascimento(
+            digimonAtual.fases[1],
+            selectedDefinition != null ? selectedDefinition.eggMaterial : null,
+            SceneManager.GetActiveScene().name
+        );
+
+        SceneManager.LoadScene(nomeCenaNascimento);
+    }
+
     public void FinalizarNascimento()
     {
         InicializarFase(faseAtual);
@@ -509,6 +572,12 @@ public class DigiPet : MonoBehaviour
 
     public void IniciarDigievolucaoBebe()
     {
+        if (usarCenaDedicadaParaDigievolucaoBebe)
+        {
+            StartCoroutine(RotinaIrParaCenaDigievolucaoBebe());
+            return;
+        }
+
         // Esconde o modelo atual, se houver (ex: o ovo inicial da fase 0)
         if (modeloAtual != null)
             modeloAtual.SetActive(false);
@@ -525,6 +594,38 @@ public class DigiPet : MonoBehaviour
 
         faseAtual = 2;
         //StartCoroutine(DigievoluirDepoisDeDelay(faseAtual));
+    }
+
+    private IEnumerator RotinaIrParaCenaDigievolucaoBebe()
+    {
+        if (botoes != null)
+        {
+            botoes.SetActive(false);
+        }
+
+        if (painelPreto != null)
+        {
+            yield return StartCoroutine(FadeInPainelPreto(duracaoFadeParaCenaNascimento));
+        }
+
+        if (modeloAtual != null)
+        {
+            modeloAtual.SetActive(false);
+        }
+
+        if (esperaComTelaPretaAntesDaCenaNascimento > 0f)
+        {
+            yield return new WaitForSeconds(esperaComTelaPretaAntesDaCenaNascimento);
+        }
+
+        CenaDigievolucaoBebeState.ConfigurarTransicao(
+            digimonAtual,
+            faseAtual,
+            2,
+            SceneManager.GetActiveScene().name
+        );
+
+        SceneManager.LoadScene(nomeCenaDigievolucaoBebe);
     }
 
     public void AtivarDigimon()
@@ -549,5 +650,62 @@ public class DigiPet : MonoBehaviour
         {
             anim.SetTrigger(animacao);
         }
+    }
+
+    private void AplicarFadeDeRetornoSeNecessario()
+    {
+        if (painelPreto == null)
+        {
+            return;
+        }
+
+        bool deveFadeAoRetornar = CenaDigievolucaoBebeState.ConsumirFadeAoRetornar() || CenaNascimentoState.ConsumirFadeAoRetornar();
+        if (!deveFadeAoRetornar)
+        {
+            return;
+        }
+
+        StartCoroutine(FadeOutPainelPreto(
+            duracaoFadeAoVoltarDaCenaNascimento,
+            esperaComTelaPretaAoVoltarDaCenaNascimento
+        ));
+    }
+
+    private IEnumerator FadeInPainelPreto(float duracao)
+    {
+        painelPreto.alpha = 0f;
+        painelPreto.gameObject.SetActive(true);
+
+        float tempo = 0f;
+        while (tempo < duracao)
+        {
+            tempo += Time.deltaTime;
+            painelPreto.alpha = Mathf.Lerp(0f, 1f, tempo / duracao);
+            yield return null;
+        }
+
+        painelPreto.alpha = 1f;
+    }
+
+    private IEnumerator FadeOutPainelPreto(float duracao, float esperaAntesDeRevelar)
+    {
+        painelPreto.gameObject.SetActive(true);
+        painelPreto.alpha = 1f;
+
+        if (esperaAntesDeRevelar > 0f)
+        {
+            yield return new WaitForSeconds(esperaAntesDeRevelar);
+        }
+
+        float tempo = 0f;
+        while (tempo < duracao)
+        {
+            tempo += Time.deltaTime;
+            painelPreto.alpha = Mathf.Lerp(1f, 0f, tempo / duracao);
+            yield return null;
+        }
+
+        painelPreto.alpha = 0f;
+        painelPreto.gameObject.SetActive(false);
     }
 }

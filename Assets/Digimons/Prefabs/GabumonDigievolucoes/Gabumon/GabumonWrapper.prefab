@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 514358531256079437}
   - component: {fileID: 7612666856960256789}
   - component: {fileID: 2831985266570466432}
+  - component: {fileID: 633468256217203604}
   m_Layer: 0
   m_Name: gabumon2(Clone)
   m_TagString: Untagged
@@ -61,10 +62,10 @@ MonoBehaviour:
   olhos:
   - rendererDoOlho: {fileID: 6875722688647408703}
     materialIndex: 0
-    materialPiscando: {fileID: 2100000, guid: 0f9f77b3b17e8e049a353acb2123d3aa, type: 2}
+    materialPiscando: {fileID: 2100000, guid: fdaefa9552aa9fb4c8628ccd09321318, type: 2}
   - rendererDoOlho: {fileID: 551417148610703545}
     materialIndex: 0
-    materialPiscando: {fileID: 2100000, guid: 0f9f77b3b17e8e049a353acb2123d3aa, type: 2}
+    materialPiscando: {fileID: 2100000, guid: fdaefa9552aa9fb4c8628ccd09321318, type: 2}
   intervaloMinimoPiscada: 3
   intervaloMaximoPiscada: 5
   duracaoPiscada: 0.15
@@ -90,6 +91,22 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &633468256217203604
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 333679514489864492}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b5cae88b107f93488665f21a2d11473, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ConfiguracaoCameraDigimon
+  offset: {x: 0, y: 0.2, z: -6}
+  margemEscala: 1.5
+  suavidadeMovimento: 5
+  distanciaMinima: 5
 --- !u!1 &347145952124200210
 GameObject:
   m_ObjectHideFlags: 0
@@ -529,7 +546,7 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: d5250314cb9da99429446c29a5f41319, type: 2}
+  - {fileID: 2100000, guid: 8c428c676526dc04eb8a6469524b7fae, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1270,7 +1287,7 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: d5250314cb9da99429446c29a5f41319, type: 2}
+  - {fileID: 2100000, guid: 8c428c676526dc04eb8a6469524b7fae, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -2527,7 +2544,7 @@ Transform:
   m_GameObject: {fileID: 8972039553064557119}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.519, z: 0.069}
+  m_LocalPosition: {x: 0, y: 0.862, z: 0.348}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

@@ -12,6 +12,7 @@ public class CameraSeguidoraAdaptativa : MonoBehaviour
 
     private Camera cam;
     private Transform focoPersonalizado = null;
+    private ConfiguracaoCameraDigimon configuracaoAtual = null;
 
     private bool emZoomTemporario = false;
     private bool zoomPermanenteAtivo = false;
@@ -41,9 +42,16 @@ public class CameraSeguidoraAdaptativa : MonoBehaviour
     {
         if (alvo == null) return;
 
+        AtualizarConfiguracaoDoAlvo();
+
+        Vector3 offsetAtual = configuracaoAtual != null ? configuracaoAtual.offset : offset;
+        float margemEscalaAtual = configuracaoAtual != null ? configuracaoAtual.margemEscala : margemEscala;
+        float distanciaMinimaAtual = configuracaoAtual != null ? configuracaoAtual.distanciaMinima : distanciaMinima;
+        float suavidadeMovimentoAtual = configuracaoAtual != null ? configuracaoAtual.suavidadeMovimento : suavidadeMovimento;
+
         Bounds bounds = ObterBoundingBoxDoModelo();
         float tamanhoModelo = Mathf.Max(bounds.size.x, bounds.size.y, bounds.size.z);
-        float distanciaAjustada = Mathf.Max(tamanhoModelo * margemEscala, distanciaMinima);
+        float distanciaAjustada = Mathf.Max(tamanhoModelo * margemEscalaAtual, distanciaMinimaAtual);
         //Vector3 offsetAjustado = offset.normalized * distanciaAjustada;
 
         float zoomExtra = 0f;
@@ -51,7 +59,7 @@ public class CameraSeguidoraAdaptativa : MonoBehaviour
         {
             zoomExtra = intensidadeZoom;
         }
-        Vector3 offsetAjustado = offset.normalized * (distanciaAjustada + zoomExtra);
+        Vector3 offsetAjustado = offsetAtual.normalized * (distanciaAjustada + zoomExtra);
 
         Transform foco = EncontrarFocoCamera(alvo);
         Vector3 pontoDeEnquadramento = foco != null ? foco.position : bounds.center;
@@ -59,7 +67,7 @@ public class CameraSeguidoraAdaptativa : MonoBehaviour
         // Calcula posição da câmera com base no ponto real de enquadramento.
         // Usar o root do prefab deixa a câmera baixa demais em Digimons altos.
         Vector3 destino = pontoDeEnquadramento + offsetAjustado;
-        transform.position = Vector3.Lerp(transform.position, destino, Time.deltaTime * suavidadeMovimento);
+        transform.position = Vector3.Lerp(transform.position, destino, Time.deltaTime * suavidadeMovimentoAtual);
         transform.LookAt(pontoDeEnquadramento);
 
         if (emZoomTemporario)
@@ -87,6 +95,11 @@ public class CameraSeguidoraAdaptativa : MonoBehaviour
             }
         }
 
+    }
+
+    private void AtualizarConfiguracaoDoAlvo()
+    {
+        configuracaoAtual = alvo.GetComponentInChildren<ConfiguracaoCameraDigimon>(true);
     }
 
     Transform EncontrarFocoCamera(Transform origem)
